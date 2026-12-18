@@ -166,6 +166,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   margin-bottom: 16px;
   width: fit-content;
   max-width: 100%;
+  flex-wrap: wrap;
 }
 .tab-btn {
   border: 0;
@@ -259,6 +260,55 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
 .tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .tag { font-size: 11px; background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 999px; }
 .album-card .item-actions { margin-top: auto; padding-top: 8px; }
+.section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-input { width: 200px; padding: 7px 11px !important; font-size: 13px; border-radius: 9px !important; }
+.tab-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+  font-size: 11px; font-weight: 700;
+}
+.tab-btn[aria-selected="true"] .tab-count { background: rgba(255,255,255,.24); color: #fff; }
+.dropzone {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--bg);
+  transition: border-color .15s, background .15s;
+}
+.dropzone.drag-over { border-color: var(--primary); background: var(--primary-soft); }
+.dropzone .drop-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.dropzone.is-busy { opacity: .6; pointer-events: none; }
+.tile-info { font-size: 11px; color: var(--muted); padding: 4px 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-details { margin-top: 8px; }
+.preview-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); user-select: none; }
+.markdown-preview {
+  margin-top: 8px; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--bg); line-height: 1.7; word-break: break-word;
+}
+.markdown-preview:empty::before { content: "暂无内容"; color: var(--muted); font-size: 13px; }
+.markdown-preview h1, .markdown-preview h2, .markdown-preview h3 { margin: 10px 0 6px; font-size: 16px; }
+.markdown-preview p { margin: 6px 0; }
+.markdown-preview ul, .markdown-preview ol { margin: 6px 0; padding-left: 22px; }
+.markdown-preview blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--primary); color: var(--muted); }
+.markdown-preview code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.markdown-preview pre { background: rgba(0,0,0,.06); padding: 10px; border-radius: 8px; overflow-x: auto; }
+.markdown-preview img { max-width: 100%; border-radius: 8px; }
+.markdown-preview a { word-break: break-all; }
+.alert-box {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.link-row { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto; gap: 8px; margin-bottom: 8px; }
+.link-row input { padding: 7px 10px; font-size: 13px; }
+.cover-preview { margin-top: 10px; }
+.cover-preview .tile { max-width: 220px; }
 .login-form { display: flex; flex-direction: column; gap: 12px; }
 .login-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .error-text { color: var(--danger); font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
@@ -283,6 +333,8 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   .card { padding: 16px; }
   .form-grid { grid-template-columns: 1fr; }
   .album-grid { grid-template-columns: 1fr; }
+  .link-row { grid-template-columns: 1fr 1fr; }
+  .search-input { width: 150px; }
   .brand small { display: none; }
 }
 </style>
@@ -292,7 +344,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   <div class="topbar-inner">
     <div class="brand">
       <span class="brand-mark">C</span>
-      <span>Cyun 内容管理 <small>动态 · 相册</small></span>
+      <span>Cyun 内容管理 <small>动态 · 相册 · 文章 · 项目</small></span>
     </div>
     <div class="top-links">
       <a href="/" target="_blank" rel="noopener">打开站点</a>
@@ -340,14 +392,19 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     <div id="lastCommit" class="last-commit" hidden></div>
 
     <nav class="tabs" role="tablist" aria-label="内容管理">
-      <button class="tab-btn" type="button" role="tab" data-tab="dynamic" aria-selected="true">动态</button>
-      <button class="tab-btn" type="button" role="tab" data-tab="gallery" aria-selected="false">相册</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="dynamic" aria-selected="true">动态<span class="tab-count" id="countDynamic">0</span></button>
+      <button class="tab-btn" type="button" role="tab" data-tab="gallery" aria-selected="false">相册<span class="tab-count" id="countGallery">0</span></button>
+      <button class="tab-btn" type="button" role="tab" data-tab="posts" aria-selected="false">文章<span class="tab-count" id="countPosts">0</span></button>
+      <button class="tab-btn" type="button" role="tab" data-tab="projects" aria-selected="false">项目<span class="tab-count" id="countProjects">0</span></button>
     </nav>
 
     <section id="tab-dynamic" role="tabpanel">
       <div class="section-head">
         <h2>动态</h2>
-        <button id="newDynamicBtn" class="btn btn-primary" type="button">+ 发布动态</button>
+        <div class="section-tools">
+          <input id="dynSearch" class="search-input" type="search" placeholder="搜索动态…" autocomplete="off">
+          <button id="newDynamicBtn" class="btn btn-primary" type="button">+ 发布动态</button>
+        </div>
       </div>
 
       <div id="dynamicFormCard" class="card form-card" hidden style="margin-top:14px">
@@ -367,11 +424,18 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
           <div class="field full">
             <label for="dynBody">正文 <span class="hint">支持 Markdown</span></label>
             <textarea id="dynBody" rows="6" placeholder="分享此刻的想法…"></textarea>
+            <details class="preview-details">
+              <summary>预览 Markdown</summary>
+              <div id="dynPreview" class="markdown-preview"></div>
+            </details>
           </div>
           <div class="field full">
             <label for="dynFileInput">添加图片 <span class="hint">可选，支持 jpg/png/webp/avif/gif，单张不超过 15MB；保存后会自动追加到正文末尾</span></label>
-            <input id="dynFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
-            <div id="dynImageList" class="image-grid"></div>
+            <div id="dynDropzone" class="dropzone">
+              <input id="dynFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+              <div class="drop-hint">也可以把图片拖到这里，或直接 Ctrl+V 粘贴截图；照片会自动压缩为 WebP（GIF 保留原样）</div>
+              <div id="dynImageList" class="image-grid"></div>
+            </div>
           </div>
           <div class="field full">
             <label class="checkbox-row"><input id="dynPinned" type="checkbox"> 置顶这条动态</label>
@@ -388,7 +452,10 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     <section id="tab-gallery" role="tabpanel" hidden>
       <div class="section-head">
         <h2>相册</h2>
-        <button id="newAlbumBtn" class="btn btn-primary" type="button">+ 新建相册</button>
+        <div class="section-tools">
+          <input id="albumSearch" class="search-input" type="search" placeholder="搜索相册…" autocomplete="off">
+          <button id="newAlbumBtn" class="btn btn-primary" type="button">+ 新建相册</button>
+        </div>
       </div>
 
       <div id="albumFormCard" class="card form-card" hidden style="margin-top:14px">
@@ -435,9 +502,12 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
             <span class="hint">默认自动使用 cover.*，没有时使用第一张图片。</span>
           </div>
           <div class="field full">
-            <label for="albumFileInput">上传图片 <span class="hint">支持 jpg/png/webp/avif/gif，单张不超过 15MB</span></label>
-            <input id="albumFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
-            <div id="albumImageList" class="image-grid"></div>
+            <label for="albumFileInput">上传图片 <span class="hint">支持 jpg/png/webp/avif/gif，单张不超过 15MB；照片会自动压缩为 WebP（GIF 保留原样）</span></label>
+            <div id="albumDropzone" class="dropzone">
+              <input id="albumFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+              <div class="drop-hint">也可以把图片拖到这里；原图较大的照片会自动缩到最长边 1920px 并转成 WebP</div>
+              <div id="albumImageList" class="image-grid"></div>
+            </div>
           </div>
         </div>
         <div class="form-actions">
@@ -446,6 +516,150 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       </div>
 
       <div id="albumList" class="album-grid"></div>
+    </section>
+
+    <section id="tab-posts" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>文章</h2>
+        <div class="section-tools">
+          <input id="postSearch" class="search-input" type="search" placeholder="搜索文章…" autocomplete="off">
+          <button id="newPostBtn" class="btn btn-primary" type="button">+ 写文章</button>
+        </div>
+      </div>
+
+      <div id="postFormCard" class="card form-card" hidden style="margin-top:14px">
+        <div class="form-title">
+          <h3 id="postFormTitle">写文章</h3>
+          <button id="cancelPostBtn" class="btn btn-ghost btn-sm" type="button">收起</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="postTitle">标题</label>
+            <input id="postTitle" type="text" placeholder="文章标题" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="postSlug">文件名 / 链接标识 <span class="hint">小写字母/数字/连字符/下划线，编辑时不可修改</span></label>
+            <input id="postSlug" type="text" placeholder="例如：hello-world" maxlength="80" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="postPublished">发布时间</label>
+            <input id="postPublished" type="datetime-local" step="1">
+          </div>
+          <div class="field">
+            <label for="postCategory">分类 <span class="hint">可选</span></label>
+            <input id="postCategory" type="text" placeholder="例如：技术笔记" maxlength="60">
+          </div>
+          <div class="field full">
+            <label for="postTags">标签 <span class="hint">可选，多个标签用逗号分隔</span></label>
+            <input id="postTags" type="text" placeholder="Astro, 折腾" maxlength="160">
+          </div>
+          <div class="field full">
+            <label for="postDesc">摘要 <span class="hint">可选，显示在文章列表与分享卡片中</span></label>
+            <textarea id="postDesc" rows="2" placeholder="用一两句话介绍这篇文章…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="postCoverInput">封面图 <span class="hint">可选，自动压缩为 WebP</span></label>
+            <input id="postCoverInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+            <div id="postCoverPreview" class="cover-preview"></div>
+          </div>
+          <div class="field full">
+            <label for="postBody">正文 <span class="hint">支持 Markdown</span></label>
+            <textarea id="postBody" rows="14" placeholder="开始写正文…"></textarea>
+            <details class="preview-details">
+              <summary>预览 Markdown</summary>
+              <div id="postPreview" class="markdown-preview"></div>
+            </details>
+          </div>
+          <div class="field full">
+            <label class="checkbox-row"><input id="postDraft" type="checkbox"> 存为草稿（不公开显示）</label>
+            <label class="checkbox-row"><input id="postPinned" type="checkbox"> 置顶文章</label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="savePostBtn" class="btn btn-primary" type="button">保存文章</button>
+        </div>
+      </div>
+
+      <div id="postList" class="list"></div>
+    </section>
+
+    <section id="tab-projects" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>项目</h2>
+        <div class="section-tools">
+          <input id="projectSearch" class="search-input" type="search" placeholder="搜索项目…" autocomplete="off">
+          <button id="newProjectBtn" class="btn btn-primary" type="button">+ 新建项目</button>
+        </div>
+      </div>
+
+      <div id="projectFormCard" class="card form-card" hidden style="margin-top:14px">
+        <div class="form-title">
+          <h3 id="projectFormTitle">新建项目</h3>
+          <button id="cancelProjectBtn" class="btn btn-ghost btn-sm" type="button">收起</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="projTitle">项目名称</label>
+            <input id="projTitle" type="text" placeholder="例如：Cirrus" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="projSlug">文件名 / 链接标识 <span class="hint">小写字母/数字/连字符/下划线，编辑时不可修改</span></label>
+            <input id="projSlug" type="text" placeholder="例如：cirrus" maxlength="80" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="projPublished">发布时间</label>
+            <input id="projPublished" type="datetime-local" step="1">
+          </div>
+          <div class="field">
+            <label for="projStatus">状态 <span class="hint">可选，例如 planning / developing / published / archived</span></label>
+            <input id="projStatus" type="text" list="projStatusOptions" maxlength="40">
+            <datalist id="projStatusOptions">
+              <option value="planning"></option>
+              <option value="developing"></option>
+              <option value="published"></option>
+              <option value="archived"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="projOrder">排序权重 <span class="hint">可选，数字越小越靠前</span></label>
+            <input id="projOrder" type="number" step="1" placeholder="例如：1">
+          </div>
+          <div class="field">
+            <label for="projTags">标签 <span class="hint">可选，多个标签用逗号分隔</span></label>
+            <input id="projTags" type="text" placeholder="C++, 流媒体" maxlength="160">
+          </div>
+          <div class="field full">
+            <label for="projDesc">简介 <span class="hint">可选</span></label>
+            <textarea id="projDesc" rows="2" placeholder="简单介绍一下这个项目…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="projImageInput">封面图 <span class="hint">可选，自动压缩为 WebP</span></label>
+            <input id="projImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+            <div id="projImagePreview" class="cover-preview"></div>
+          </div>
+          <div class="field full">
+            <label>项目链接 <span class="hint">可选，可添加多个，例如 GitHub 仓库、在线地址</span></label>
+            <div id="projLinks"></div>
+            <button id="addProjLinkBtn" class="btn btn-sm" type="button">+ 添加链接</button>
+          </div>
+          <div class="field full">
+            <label for="projBody">正文 <span class="hint">支持 Markdown</span></label>
+            <textarea id="projBody" rows="10" placeholder="项目详细介绍…"></textarea>
+            <details class="preview-details">
+              <summary>预览 Markdown</summary>
+              <div id="projPreview" class="markdown-preview"></div>
+            </details>
+          </div>
+          <div class="field full">
+            <label class="checkbox-row"><input id="projDraft" type="checkbox"> 存为草稿（不公开显示）</label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="saveProjectBtn" class="btn btn-primary" type="button">保存项目</button>
+        </div>
+      </div>
+
+      <div id="projectList" class="list"></div>
     </section>
   </section>
 </main>
@@ -461,6 +675,8 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   const API = "https://api.github.com";
   const TOKEN_KEY = "cyun_admin_token";
   const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+  const MAX_IMAGE_EDGE = 1920;
+  const WEBP_QUALITY = 0.82;
   const IMG_RE = /\.(jpe?g|png|webp|avif|gif)$/i;
   const MIME_EXT = {
     "image/jpeg": "jpg",
@@ -478,6 +694,8 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     tree: new Map(),
     gallery: { albums: [] },
     dynamics: [],
+    posts: [],
+    projects: [],
     user: null,
     editingDynamicPath: null,
     dynamicImages: [],
@@ -485,6 +703,17 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     albumFiles: [],
     albumDeleted: [],
     coverChoice: "auto",
+    editingPostPath: null,
+    postExtraFm: {},
+    postCover: null,
+    originalPostCover: "",
+    editingProjectPath: null,
+    projectExtraFm: {},
+    projectCover: null,
+    originalProjectCover: "",
+    dynImagesBusy: false,
+    albumFilesBusy: false,
+    search: { dynamic: "", album: "", post: "", project: "" },
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -500,6 +729,11 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     refreshBtn: $("#refreshBtn"),
     logoutBtn: $("#logoutBtn"),
     lastCommit: $("#lastCommit"),
+    countDynamic: $("#countDynamic"),
+    countGallery: $("#countGallery"),
+    countPosts: $("#countPosts"),
+    countProjects: $("#countProjects"),
+    dynSearch: $("#dynSearch"),
     newDynamicBtn: $("#newDynamicBtn"),
     dynamicFormCard: $("#dynamicFormCard"),
     dynamicFormTitle: $("#dynamicFormTitle"),
@@ -507,11 +741,14 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     dynLocation: $("#dynLocation"),
     dynPinned: $("#dynPinned"),
     dynBody: $("#dynBody"),
+    dynPreview: $("#dynPreview"),
     dynFileInput: $("#dynFileInput"),
+    dynDropzone: $("#dynDropzone"),
     dynImageList: $("#dynImageList"),
     saveDynamicBtn: $("#saveDynamicBtn"),
     cancelDynamicBtn: $("#cancelDynamicBtn"),
     dynamicList: $("#dynamicList"),
+    albumSearch: $("#albumSearch"),
     newAlbumBtn: $("#newAlbumBtn"),
     albumFormCard: $("#albumFormCard"),
     albumFormTitle: $("#albumFormTitle"),
@@ -525,10 +762,51 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     albumPasswordHint: $("#albumPasswordHint"),
     albumCoverSelect: $("#albumCoverSelect"),
     albumFileInput: $("#albumFileInput"),
+    albumDropzone: $("#albumDropzone"),
     albumImageList: $("#albumImageList"),
     saveAlbumBtn: $("#saveAlbumBtn"),
     cancelAlbumBtn: $("#cancelAlbumBtn"),
     albumList: $("#albumList"),
+    postSearch: $("#postSearch"),
+    newPostBtn: $("#newPostBtn"),
+    postFormCard: $("#postFormCard"),
+    postFormTitle: $("#postFormTitle"),
+    postTitle: $("#postTitle"),
+    postSlug: $("#postSlug"),
+    postPublished: $("#postPublished"),
+    postCategory: $("#postCategory"),
+    postTags: $("#postTags"),
+    postDesc: $("#postDesc"),
+    postCoverInput: $("#postCoverInput"),
+    postCoverPreview: $("#postCoverPreview"),
+    postBody: $("#postBody"),
+    postPreview: $("#postPreview"),
+    postDraft: $("#postDraft"),
+    postPinned: $("#postPinned"),
+    savePostBtn: $("#savePostBtn"),
+    cancelPostBtn: $("#cancelPostBtn"),
+    postList: $("#postList"),
+    projectSearch: $("#projectSearch"),
+    newProjectBtn: $("#newProjectBtn"),
+    projectFormCard: $("#projectFormCard"),
+    projectFormTitle: $("#projectFormTitle"),
+    projTitle: $("#projTitle"),
+    projSlug: $("#projSlug"),
+    projPublished: $("#projPublished"),
+    projStatus: $("#projStatus"),
+    projOrder: $("#projOrder"),
+    projTags: $("#projTags"),
+    projDesc: $("#projDesc"),
+    projImageInput: $("#projImageInput"),
+    projImagePreview: $("#projImagePreview"),
+    projLinks: $("#projLinks"),
+    addProjLinkBtn: $("#addProjLinkBtn"),
+    projBody: $("#projBody"),
+    projPreview: $("#projPreview"),
+    projDraft: $("#projDraft"),
+    saveProjectBtn: $("#saveProjectBtn"),
+    cancelProjectBtn: $("#cancelProjectBtn"),
+    projectList: $("#projectList"),
     toasts: $("#toasts"),
   };
 
@@ -658,6 +936,240 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     return ascii || "image";
   }
 
+  function formatBytes(n) {
+    if (!Number.isFinite(n) || n <= 0) return "0 B";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    return (n / 1024 / 1024).toFixed(2) + " MB";
+  }
+
+  async function compressImage(file) {
+    const originalExt = imageExt(file);
+    if (!originalExt) throw new Error("不支持的图片格式：" + file.name);
+    if (originalExt === "gif") {
+      return {
+        blob: file,
+        ext: "gif",
+        converted: false,
+        originalSize: file.size,
+        size: file.size,
+        width: 0,
+        height: 0,
+      };
+    }
+    if (typeof document === "undefined" || !document.createElement("canvas").toBlob) {
+      return { blob: file, ext: originalExt, converted: false, originalSize: file.size, size: file.size };
+    }
+    let source = null;
+    let cleanup = () => {};
+    try {
+      if (typeof createImageBitmap === "function") {
+        try {
+          source = await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch (_) {
+          source = await createImageBitmap(file);
+        }
+      } else {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.decoding = "async";
+        img.src = url;
+        await img.decode();
+        source = img;
+        cleanup = () => URL.revokeObjectURL(url);
+      }
+      const sw = source.width || source.naturalWidth;
+      const sh = source.height || source.naturalHeight;
+      if (!sw || !sh) throw new Error("无法读取图片尺寸");
+      const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(sw, sh));
+      const w = Math.max(1, Math.round(sw * scale));
+      const h = Math.max(1, Math.round(sh * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(source, 0, 0, w, h);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY));
+      if (!blob || blob.type !== "image/webp") {
+        return { blob: file, ext: originalExt, converted: false, originalSize: file.size, size: file.size, width: sw, height: sh };
+      }
+      if (scale === 1 && blob.size >= file.size && /^image\/(jpeg|webp|avif)$/.test(file.type)) {
+        return { blob: file, ext: originalExt, converted: false, originalSize: file.size, size: file.size, width: sw, height: sh };
+      }
+      return {
+        blob,
+        ext: "webp",
+        converted: true,
+        originalSize: file.size,
+        size: blob.size,
+        width: w,
+        height: h,
+      };
+    } catch (err) {
+      return { blob: file, ext: originalExt, converted: false, originalSize: file.size, size: file.size };
+    } finally {
+      try { cleanup(); } catch (_) {}
+      try { if (source && typeof source.close === "function") source.close(); } catch (_) {}
+    }
+  }
+
+  function imageSizeLabel(item) {
+    if (!item) return "";
+    const saved = item.originalSize && item.size && item.size < item.originalSize;
+    if (item.converted) {
+      return formatBytes(item.originalSize) + " → " + formatBytes(item.size) + " WebP";
+    }
+    if (saved) return formatBytes(item.originalSize) + " → " + formatBytes(item.size);
+    return formatBytes(item.size || item.originalSize || 0);
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInlineMarkdown(text) {
+    return text
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) => {
+        if (!/^(https?:|\/)/i.test(src)) return m;
+        return '<img alt="' + escapeHtml(alt) + '" src="' + src + '" loading="lazy">';
+      })
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  }
+
+  function renderMarkdown(md) {
+    const lines = escapeHtml(String(md || "")).split(/\r?\n/);
+    const out = [];
+    let inCode = false;
+    let codeLines = [];
+    let listType = "";
+    let paragraph = [];
+    const flushParagraph = () => {
+      if (paragraph.length) {
+        out.push("<p>" + renderInlineMarkdown(paragraph.join("<br>")) + "</p>");
+        paragraph = [];
+      }
+    };
+    const closeList = () => {
+      if (listType) {
+        out.push("</" + listType + ">");
+        listType = "";
+      }
+    };
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        flushParagraph();
+        closeList();
+        if (inCode) {
+          out.push("<pre><code>" + codeLines.join("\n") + "</code></pre>");
+          codeLines = [];
+          inCode = false;
+        } else {
+          inCode = true;
+        }
+        continue;
+      }
+      if (inCode) {
+        codeLines.push(line);
+        continue;
+      }
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushParagraph();
+        closeList();
+        continue;
+      }
+      const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (heading) {
+        flushParagraph();
+        closeList();
+        const level = heading[1].length;
+        out.push("<h" + level + ">" + renderInlineMarkdown(heading[2]) + "</h" + level + ">");
+        continue;
+      }
+      const ul = trimmed.match(/^[-*+]\s+(.+)$/);
+      if (ul) {
+        flushParagraph();
+        if (listType !== "ul") {
+          closeList();
+          out.push("<ul>");
+          listType = "ul";
+        }
+        out.push("<li>" + renderInlineMarkdown(ul[1]) + "</li>");
+        continue;
+      }
+      const ol = trimmed.match(/^\d+\.\s+(.+)$/);
+      if (ol) {
+        flushParagraph();
+        if (listType !== "ol") {
+          closeList();
+          out.push("<ol>");
+          listType = "ol";
+        }
+        out.push("<li>" + renderInlineMarkdown(ol[1]) + "</li>");
+        continue;
+      }
+      const quote = trimmed.match(/^>\s?(.*)$/);
+      if (quote) {
+        flushParagraph();
+        closeList();
+        out.push("<blockquote>" + renderInlineMarkdown(quote[1]) + "</blockquote>");
+        continue;
+      }
+      if (/^((-{3,})|(\*{3,}))$/.test(trimmed)) {
+        flushParagraph();
+        closeList();
+        out.push("<hr>");
+        continue;
+      }
+      closeList();
+      paragraph.push(trimmed);
+    }
+    if (inCode) out.push("<pre><code>" + codeLines.join("\n") + "</code></pre>");
+    flushParagraph();
+    closeList();
+    return out.join("");
+  }
+
+  function wirePreview(textarea, preview, details) {
+    const update = () => {
+      if (!details.open) return;
+      preview.innerHTML = renderMarkdown(textarea.value);
+    };
+    textarea.addEventListener("input", update);
+    details.addEventListener("toggle", update);
+  }
+
+  function wireDropzone(zone, input, handler) {
+    if (!zone) return;
+    ["dragenter", "dragover"].forEach((evt) => {
+      zone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+    });
+    ["dragleave", "dragend"].forEach((evt) => {
+      zone.addEventListener(evt, (e) => {
+        if (e.target === zone) zone.classList.remove("drag-over");
+      });
+    });
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (files.length) handler(files);
+    });
+  }
+
   async function withBusy(button, action) {
     const oldText = button ? button.textContent : "";
     if (button) {
@@ -675,6 +1187,158 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   }
 
   // ---------- 解析与加载 ----------
+  function parseScalar(raw) {
+    const t = String(raw).trim();
+    if (!t) return "";
+    if (t === "true") return true;
+    if (t === "false") return false;
+    if (t === "null" || t === "~") return null;
+    if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+    if (t.startsWith('"')) {
+      try { return JSON.parse(t); } catch (_) { return t.slice(1, -1); }
+    }
+    if (t.startsWith("'") && t.endsWith("'")) return t.slice(1, -1).replace(/''/g, "'");
+    if (t.startsWith("[") && t.endsWith("]")) {
+      try { return JSON.parse(t); } catch (_) {}
+      const inner = t.slice(1, -1).trim();
+      if (!inner) return [];
+      const parts = [];
+      let buf = "";
+      let quote = "";
+      for (const ch of inner) {
+        if (quote) {
+          buf += ch;
+          if (ch === quote) quote = "";
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+          buf += ch;
+        } else if (ch === ",") {
+          parts.push(buf);
+          buf = "";
+        } else {
+          buf += ch;
+        }
+      }
+      parts.push(buf);
+      return parts.map((part) => parseScalar(part.trim()));
+    }
+    if (t.startsWith("{") && t.endsWith("}")) {
+      try { return JSON.parse(t); } catch (_) {}
+    }
+    return t;
+  }
+
+  function parseFrontmatter(text) {
+    const m = String(text).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    if (!m) return { fm: {}, body: String(text).trim(), hasFm: false };
+    const fm = {};
+    const lines = m[1].split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim() || /^\s/.test(line) || line.trim().startsWith("#")) continue;
+      const idx = line.indexOf(":");
+      if (idx <= 0) continue;
+      const key = line.slice(0, idx).trim();
+      const rest = line.slice(idx + 1).trim();
+      if (rest === "") {
+        const blockStart = i + 1;
+        let j = blockStart;
+        while (j < lines.length) {
+          const bl = lines[j];
+          if (!bl.trim()) {
+            j++;
+            continue;
+          }
+          if (!/^\s/.test(bl)) break;
+          j++;
+        }
+        const block = lines.slice(blockStart, j).filter((bl) => bl.trim());
+        if (!block.length) {
+          fm[key] = "";
+          continue;
+        }
+        if (block[0].trim().startsWith("-")) {
+          const items = [];
+          let current = null;
+          let currentIsObj = false;
+          const assignField = (target, text) => {
+            const cidx = text.indexOf(":");
+            if (cidx < 0) return false;
+            const fieldKey = text.slice(0, cidx).trim();
+            if (!/^[A-Za-z0-9_-]+$/.test(fieldKey)) return false;
+            target[fieldKey] = parseScalar(text.slice(cidx + 1).trim());
+            return true;
+          };
+          for (const bl of block) {
+            const tr = bl.trim();
+            if (tr === "-" || /^-\s+/.test(tr)) {
+              if (current !== null) items.push(current);
+              const after = tr === "-" ? "" : tr.replace(/^-\s+/, "").trim();
+              if (after && /^[A-Za-z0-9_-]+:\s/.test(after)) {
+                current = {};
+                currentIsObj = assignField(current, after);
+              } else {
+                current = after ? parseScalar(after) : "";
+                currentIsObj = false;
+              }
+            } else if (currentIsObj && assignField(current, tr)) {
+              // 同一条目的后续字段
+            }
+          }
+          if (current !== null) items.push(current);
+          fm[key] = items;
+        } else {
+          fm[key] = block.map((bl) => bl.trim()).join("\n");
+        }
+        i = j - 1;
+        continue;
+      }
+      fm[key] = parseScalar(rest);
+    }
+    return { fm, body: m[2].trim(), hasFm: true };
+  }
+
+  function toYamlValue(value) {
+    if (value === null || value === undefined) return '""';
+    if (typeof value === "boolean" || typeof value === "number") return String(value);
+    if (typeof value === "object") return JSON.stringify(value);
+    return JSON.stringify(String(value));
+  }
+
+  function serializeFrontmatter(fm, body) {
+    const lines = ["---"];
+    for (const key of Object.keys(fm)) {
+      const value = fm[key];
+      if (value === undefined) continue;
+      if ((key === "published" || key === "updated") && typeof value === "string" && /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$/.test(value)) {
+        lines.push(key + ": " + value.replace("T", " "));
+        continue;
+      }
+      lines.push(key + ": " + toYamlValue(value));
+    }
+    lines.push("---", "");
+    return lines.join("\n") + (body && body.trim() ? body.trim() + "\n" : "");
+  }
+
+  function fmDateInput(value) {
+    return toLocalInput(value ? String(value) : "");
+  }
+
+  function fmTimestamp(value) {
+    return Date.parse(String(value || "").replace(" ", "T")) || 0;
+  }
+
+  function coverUrl(imagePath) {
+    if (!imagePath) return "";
+    if (/^(https?:|data:)/i.test(imagePath)) return imagePath;
+    if (imagePath.startsWith("/")) {
+      const repoPath = "public" + imagePath;
+      if (state.tree.has(repoPath)) return rawUrl(repoPath);
+      return imagePath;
+    }
+    return "";
+  }
+
   function parseDynamic(path, text) {
     const m = String(text).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
     const fm = {};
@@ -706,6 +1370,79 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       body: body.trim(),
       publishedTs,
     };
+  }
+
+  function parsePost(path, text) {
+    const parsed = parseFrontmatter(text);
+    const fm = parsed.fm;
+    return {
+      path,
+      name: path.split("/").pop(),
+      slug: path.split("/").pop().replace(/\.(md|mdx)$/i, ""),
+      title: String(fm.title || path.split("/").pop().replace(/\.(md|mdx)$/i, "")),
+      published: fm.published || "",
+      publishedInput: fmDateInput(fm.published),
+      publishedTs: fmTimestamp(fm.published),
+      draft: fm.draft === true,
+      pinned: fm.pinned === true,
+      description: String(fm.description || ""),
+      image: String(fm.image || ""),
+      category: fm.category == null ? "" : String(fm.category),
+      tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
+      body: parsed.body,
+      fm,
+      hasFm: parsed.hasFm,
+    };
+  }
+
+  function parseProject(path, text) {
+    const parsed = parseFrontmatter(text);
+    const fm = parsed.fm;
+    let links = [];
+    if (Array.isArray(fm.link)) {
+      links = fm.link
+        .filter((item) => item && typeof item === "object")
+        .map((item) => ({
+          label: String(item.label || ""),
+          icon: String(item.icon || ""),
+          value: String(item.value || ""),
+        }))
+        .filter((item) => item.label || item.value);
+    }
+    return {
+      path,
+      name: path.split("/").pop(),
+      slug: path.split("/").pop().replace(/\.(md|mdx)$/i, ""),
+      title: String(fm.title || path.split("/").pop().replace(/\.(md|mdx)$/i, "")),
+      published: fm.published || "",
+      publishedInput: fmDateInput(fm.published),
+      publishedTs: fmTimestamp(fm.published),
+      draft: fm.draft === true,
+      order: fm.order === undefined || fm.order === null || fm.order === "" ? "" : String(fm.order),
+      description: String(fm.description || ""),
+      image: String(fm.image || ""),
+      tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
+      status: String(fm.status || ""),
+      link: links,
+      body: parsed.body,
+      fm,
+      hasFm: parsed.hasFm,
+    };
+  }
+
+  async function loadMarkdownCollection(pattern, parser) {
+    const paths = [...state.tree.keys()].filter((p) => pattern.test(p)).sort();
+    const items = [];
+    for (let i = 0; i < paths.length; i += 8) {
+      const batch = paths.slice(i, i + 8);
+      const loaded = await Promise.all(batch.map(async (path) => {
+        const entry = state.tree.get(path);
+        const blob = await api("/repos/" + OWNER + "/" + REPO + "/git/blobs/" + entry.sha);
+        return parser(path, base64ToUtf8(blob.content));
+      }));
+      items.push(...loaded);
+    }
+    return items;
   }
 
   async function refreshAll() {
@@ -745,9 +1482,14 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       dynamics.push(...loaded);
     }
     state.dynamics = dynamics;
+    state.posts = await loadMarkdownCollection(/^src\/content\/posts\/.+\.(md|mdx)$/i, parsePost);
+    state.projects = await loadMarkdownCollection(/^src\/content\/projects\/.+\.(md|mdx)$/i, parseProject);
 
     renderDynamics();
     renderAlbums();
+    renderPosts();
+    renderProjects();
+    updateCounts();
   }
 
   async function commitChanges(message, changes) {
@@ -805,6 +1547,55 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   }
 
   // ---------- 动态 ----------
+  async function prepareImageFile(file) {
+    const result = await compressImage(file);
+    return {
+      blob: result.blob,
+      ext: result.ext,
+      size: result.size,
+      originalSize: result.originalSize,
+      converted: result.converted,
+      width: result.width,
+      height: result.height,
+      originalName: file.name,
+      displayName: file.name.replace(/\.[^.]+$/, "") + "." + result.ext,
+      url: URL.createObjectURL(result.blob),
+    };
+  }
+
+  async function addDynamicFiles(files) {
+    const list = Array.from(files || []);
+    if (!list.length || state.dynImagesBusy) return;
+    state.dynImagesBusy = true;
+    ui.dynDropzone.classList.add("is-busy");
+    let added = 0;
+    try {
+      for (const file of list) {
+        const ext = imageExt(file);
+        if (!ext) {
+          toast("跳过不支持的图片格式：" + file.name, "error");
+          continue;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          toast("跳过超过 15MB 的图片：" + file.name, "error");
+          continue;
+        }
+        try {
+          const item = await prepareImageFile(file);
+          state.dynamicImages.push(item);
+          added++;
+          renderDynamicImages();
+        } catch (err) {
+          toast("处理图片失败：" + file.name, "error");
+        }
+      }
+    } finally {
+      state.dynImagesBusy = false;
+      ui.dynDropzone.classList.remove("is-busy");
+    }
+    if (added > 1) toast("已处理 " + added + " 张图片。", "success", 2600);
+  }
+
   function renderDynamicImages() {
     ui.dynImageList.textContent = "";
     if (!state.dynamicImages.length) return;
@@ -813,13 +1604,16 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       tile.className = "tile";
       const img = document.createElement("img");
       img.src = item.url;
-      img.alt = item.file.name;
+      img.alt = item.originalName || item.displayName || "image";
+      const info = document.createElement("div");
+      info.className = "tile-info";
+      info.textContent = imageSizeLabel(item);
       const foot = document.createElement("div");
       foot.className = "tile-foot";
       const name = document.createElement("span");
       name.className = "tile-name";
-      name.textContent = item.file.name;
-      name.title = item.file.name;
+      name.textContent = item.displayName || item.originalName;
+      name.title = (item.originalName || "") + (item.converted ? " → " + item.displayName : "");
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-danger btn-sm";
@@ -830,7 +1624,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
         renderDynamicImages();
       });
       foot.append(name, btn);
-      tile.append(img, foot);
+      tile.append(img, info, foot);
       ui.dynImageList.append(tile);
     });
   }
@@ -866,6 +1660,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   }
 
   async function saveDynamic() {
+    if (state.dynImagesBusy) throw new Error("图片还在处理中，请稍候再保存。");
     const published = formatPublished(ui.dynPublished.value);
     if (!published) throw new Error("请填写发布时间。");
     const location = ui.dynLocation.value.trim();
@@ -878,14 +1673,15 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       published.slice(0, 10).replace(/-/g, "") + "-" + published.slice(11, 19).replace(/:/g, "");
     for (let i = 0; i < state.dynamicImages.length; i++) {
       const item = state.dynamicImages[i];
-      const ext = imageExt(item.file);
-      if (!ext) throw new Error("不支持的图片格式：" + item.file.name);
+      const ext = item.ext || imageExt(item.originalName || "image.jpg");
+      if (!ext) throw new Error("不支持的图片格式：" + (item.originalName || "图片"));
       let fileName = "dyn-" + stamp + "-" + (i + 1) + "." + ext;
       let n = 2;
-      while (state.tree.has("public/images/dynamic/" + fileName)) {
+      const usedImages = new Set(changes.filter((c) => c.path.startsWith("public/images/dynamic/")).map((c) => c.path.slice("public/images/dynamic/".length)));
+      while (state.tree.has("public/images/dynamic/" + fileName) || usedImages.has(fileName)) {
         fileName = "dyn-" + stamp + "-" + (i + 1) + "-" + n++ + "." + ext;
       }
-      const buffer = await item.file.arrayBuffer();
+      const buffer = await item.blob.arrayBuffer();
       changes.push({
         path: "public/images/dynamic/" + fileName,
         contentBase64: bytesToBase64(new Uint8Array(buffer)),
@@ -925,10 +1721,23 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       ui.dynamicList.append(empty);
       return;
     }
-    const sorted = [...state.dynamics].sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      return b.publishedTs - a.publishedTs;
-    });
+    const keyword = state.search.dynamic.trim().toLowerCase();
+    const sorted = [...state.dynamics]
+      .sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.publishedTs - a.publishedTs;
+      })
+      .filter((dyn) => {
+        if (!keyword) return true;
+        return [dyn.body, dyn.location, dyn.publishedText, dyn.name].join(" ").toLowerCase().includes(keyword);
+      });
+    if (!sorted.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "没有匹配的动态。";
+      ui.dynamicList.append(empty);
+      return;
+    }
     for (const dyn of sorted) {
       const card = document.createElement("div");
       card.className = "item";
@@ -1035,13 +1844,16 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       tile.className = "tile";
       const img = document.createElement("img");
       img.src = file.url;
-      img.alt = file.name;
+      img.alt = file.existing ? file.name : file.originalName || file.name;
+      const info = document.createElement("div");
+      info.className = "tile-info";
+      info.textContent = file.existing ? "已有图片" : imageSizeLabel(file);
       const foot = document.createElement("div");
       foot.className = "tile-foot";
       const name = document.createElement("span");
       name.className = "tile-name";
       name.textContent = (file.existing ? "已有 · " : "新增 · ") + file.name;
-      name.title = file.name;
+      name.title = file.existing ? file.name : (file.originalName || "") + " → " + file.name;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-danger btn-sm";
@@ -1057,7 +1869,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
         renderAlbumFiles();
       });
       foot.append(name, btn);
-      tile.append(img, foot);
+      tile.append(img, info, foot);
       ui.albumImageList.append(tile);
     }
   }
@@ -1115,7 +1927,10 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     ui.albumFormCard.hidden = true;
   }
 
-  function addAlbumFiles(fileList) {
+  async function addAlbumFiles(fileList) {
+    const filesArr = Array.from(fileList || []);
+    if (!filesArr.length || state.albumFilesBusy) return;
+    state.albumFilesBusy = true;
     const albumIdRaw = ui.albumId.value.trim().toLowerCase();
     const usedNames = new Set(state.albumFiles.map((f) => f.name));
     if (albumIdRaw) {
@@ -1124,32 +1939,46 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
         if (path.startsWith(prefix)) usedNames.add(path.slice(prefix.length));
       }
     }
-    for (const file of fileList) {
-      const ext = imageExt(file);
-      if (!ext) {
-        toast("跳过不支持的图片格式：" + file.name, "error");
-        continue;
+    ui.albumDropzone.classList.add("is-busy");
+    let added = 0;
+    try {
+      for (const file of filesArr) {
+        const ext = imageExt(file);
+        if (!ext) {
+          toast("跳过不支持的图片格式：" + file.name, "error");
+          continue;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          toast("跳过超过 15MB 的图片：" + file.name, "error");
+          continue;
+        }
+        try {
+          const item = await prepareImageFile(file);
+          const base = safeBaseName(file.name);
+          let name = base + "." + item.ext;
+          let n = 2;
+          while (usedNames.has(name)) name = base + "-" + n++ + "." + item.ext;
+          usedNames.add(name);
+          state.albumFiles.push({
+            ...item,
+            name,
+            existing: false,
+          });
+          added++;
+        } catch (err) {
+          toast("处理图片失败：" + file.name, "error");
+        }
       }
-      if (file.size > MAX_IMAGE_BYTES) {
-        toast("跳过超过 15MB 的图片：" + file.name, "error");
-        continue;
-      }
-      const base = safeBaseName(file.name);
-      let name = base + "." + ext;
-      let n = 2;
-      while (usedNames.has(name)) name = base + "-" + n++ + "." + ext;
-      usedNames.add(name);
-      state.albumFiles.push({
-        name,
-        existing: false,
-        file,
-        url: URL.createObjectURL(file),
-      });
+    } finally {
+      state.albumFilesBusy = false;
+      ui.albumDropzone.classList.remove("is-busy");
     }
     renderAlbumFiles();
+    if (added > 1) toast("已处理 " + added + " 张图片。", "success", 2600);
   }
 
   async function saveAlbum() {
+    if (state.albumFilesBusy) throw new Error("图片还在处理中，请稍候再保存。");
     const id = ui.albumId.value.trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) {
       throw new Error("相册 ID 只能包含小写字母、数字、连字符和下划线，且以字母或数字开头。");
@@ -1180,7 +2009,7 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       while (usedNames.has(finalName)) finalName = base + "-" + n++ + "." + ext;
       usedNames.add(finalName);
       nameMap.set(file.name, finalName);
-      const buffer = await file.file.arrayBuffer();
+      const buffer = await file.blob.arrayBuffer();
       changes.push({
         path: prefix + finalName,
         contentBase64: bytesToBase64(new Uint8Array(buffer)),
@@ -1263,7 +2092,23 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       ui.albumList.append(empty);
       return;
     }
-    for (const album of state.gallery.albums) {
+    const keyword = state.search.album.trim().toLowerCase();
+    const albums = state.gallery.albums.filter((album) => {
+      if (!keyword) return true;
+      return [album.name, album.description, album.location, album.id, album.date, (album.tags || []).join(" ")]
+        .join(" ")
+        .toLowerCase()
+        .includes(keyword);
+    });
+    if (!albums.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "没有匹配的相册。";
+      ui.albumList.append(empty);
+      return;
+    }
+    for (const album of albums) {
       const card = document.createElement("div");
       card.className = "album-card";
 
@@ -1369,6 +2214,565 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     }
   }
 
+  // ---------- 文章与项目共用 ----------
+  function updateCounts() {
+    ui.countDynamic.textContent = String(state.dynamics.length);
+    ui.countGallery.textContent = String(state.gallery.albums.length);
+    ui.countPosts.textContent = String(state.posts.length);
+    ui.countProjects.textContent = String(state.projects.length);
+  }
+
+  function parseTagInput(value) {
+    return String(value || "")
+      .split(/[,，]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function makeUniqueRepoPath(dir, base, ext) {
+    let name = base + "." + ext;
+    let n = 2;
+    while (state.tree.has(dir + name)) name = base + "-" + n++ + "." + ext;
+    return dir + name;
+  }
+
+  function makeCoverPreview(container, cover, onRemove) {
+    container.textContent = "";
+    if (!cover) return;
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    if (cover.url) {
+      const img = document.createElement("img");
+      img.src = cover.url;
+      img.alt = cover.originalName || cover.path || "cover";
+      tile.append(img);
+    }
+    const info = document.createElement("div");
+    info.className = "tile-info";
+    info.textContent = cover.existing ? "当前封面" : imageSizeLabel(cover);
+    const foot = document.createElement("div");
+    foot.className = "tile-foot";
+    const name = document.createElement("span");
+    name.className = "tile-name";
+    name.textContent = cover.existing ? String(cover.path).split("/").pop() : cover.displayName || cover.originalName;
+    name.title = name.textContent;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-danger btn-sm";
+    btn.textContent = "移除";
+    btn.addEventListener("click", onRemove);
+    foot.append(name, btn);
+    tile.append(info, foot);
+    container.append(tile);
+  }
+
+  function replaceCoverObjectURL(cover) {
+    if (cover && !cover.existing && cover.url && String(cover.url).startsWith("blob:")) {
+      try { URL.revokeObjectURL(cover.url); } catch (_) {}
+    }
+  }
+
+  async function pickCoverFile(file, kind) {
+    if (!file) return;
+    const ext = imageExt(file);
+    if (!ext) throw new Error("不支持的图片格式：" + file.name);
+    if (file.size > MAX_IMAGE_BYTES) throw new Error("图片超过 15MB：" + file.name);
+    const item = await prepareImageFile(file);
+    if (kind === "post") {
+      replaceCoverObjectURL(state.postCover);
+      state.postCover = { ...item, existing: false };
+      renderPostCover();
+    } else {
+      replaceCoverObjectURL(state.projectCover);
+      state.projectCover = { ...item, existing: false };
+      renderProjectCover();
+    }
+  }
+
+  function renderPostCover() {
+    makeCoverPreview(ui.postCoverPreview, state.postCover, () => {
+      replaceCoverObjectURL(state.postCover);
+      state.postCover = null;
+      renderPostCover();
+    });
+  }
+
+  function renderProjectCover() {
+    makeCoverPreview(ui.projImagePreview, state.projectCover, () => {
+      replaceCoverObjectURL(state.projectCover);
+      state.projectCover = null;
+      renderProjectCover();
+    });
+  }
+
+  function managedCoverRepoPath(image, managedPrefix) {
+    if (!image || !image.startsWith(managedPrefix)) return "";
+    const repoPath = "public" + image;
+    return state.tree.has(repoPath) ? repoPath : "";
+  }
+
+  // ---------- 文章 ----------
+  function renderPosts() {
+    ui.postList.textContent = "";
+    if (!state.posts.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "还没有文章，点击右上角「写文章」开始吧。";
+      ui.postList.append(empty);
+      return;
+    }
+    const keyword = state.search.post.trim().toLowerCase();
+    const sorted = [...state.posts]
+      .sort((a, b) => b.publishedTs - a.publishedTs)
+      .filter((post) => {
+        if (!keyword) return true;
+        return [post.title, post.slug, post.description, post.category, post.body, post.tags.join(" ")]
+          .join(" ")
+          .toLowerCase()
+          .includes(keyword);
+      });
+    if (!sorted.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "没有匹配的文章。";
+      ui.postList.append(empty);
+      return;
+    }
+    for (const post of sorted) {
+      const card = document.createElement("div");
+      card.className = "item";
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const dateSpan = document.createElement("span");
+      dateSpan.textContent = post.published ? String(post.published) : post.name;
+      meta.append(dateSpan);
+      if (post.category) {
+        const cat = document.createElement("span");
+        cat.textContent = "· " + post.category;
+        meta.append(cat);
+      }
+      if (post.draft) {
+        const badge = document.createElement("span");
+        badge.className = "badge warn";
+        badge.textContent = "草稿";
+        meta.append(badge);
+      }
+      if (post.pinned) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "置顶";
+        meta.append(badge);
+      }
+      for (const t of post.tags) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = t;
+        meta.append(tag);
+      }
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      const viewLink = document.createElement("a");
+      viewLink.className = "btn btn-sm btn-ghost";
+      viewLink.href = "/posts/" + encodeURIComponent(post.slug) + "/";
+      viewLink.target = "_blank";
+      viewLink.rel = "noopener";
+      viewLink.textContent = "查看";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => openPostForm(post));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => {
+        withBusy(delBtn, async () => {
+          try { await deletePost(post); } catch (err) { toast(friendlyError(err), "error", 6500); }
+        });
+      });
+      actions.append(viewLink, editBtn, delBtn);
+      head.append(meta, actions);
+
+      const title = document.createElement("div");
+      title.className = "item-body";
+      title.style.fontWeight = "700";
+      title.style.fontSize = "15px";
+      title.textContent = post.title;
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      const source = post.description || post.body;
+      body.textContent = source.length > 220 ? source.slice(0, 220) + "…" : source || "（无摘要与正文）";
+
+      card.append(head, title, body);
+      ui.postList.append(card);
+    }
+  }
+
+  function openPostForm(post) {
+    state.editingPostPath = post ? post.path : null;
+    state.postExtraFm = post ? { ...post.fm } : {};
+    state.originalPostCover = post ? post.image || "" : "";
+    replaceCoverObjectURL(state.postCover);
+    state.postCover = post && post.image
+      ? { existing: true, path: post.image, url: coverUrl(post.image) }
+      : null;
+    ui.postFormTitle.textContent = post ? "编辑文章" : "写文章";
+    ui.postTitle.value = post ? post.title : "";
+    ui.postSlug.value = post ? post.slug : "";
+    ui.postSlug.disabled = !!post;
+    ui.postPublished.value = post ? post.publishedInput : formatDateTimeInput(new Date());
+    ui.postCategory.value = post ? post.category : "";
+    ui.postTags.value = post ? post.tags.join(", ") : "";
+    ui.postDesc.value = post ? post.description : "";
+    ui.postBody.value = post ? post.body : "";
+    ui.postDraft.checked = post ? post.draft : false;
+    ui.postPinned.checked = post ? post.pinned : false;
+    ui.postCoverInput.value = "";
+    renderPostCover();
+    const details = ui.postPreview.closest("details");
+    if (details) { details.open = false; ui.postPreview.textContent = ""; }
+    ui.postFormCard.hidden = false;
+    ui.postFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closePostForm() {
+    replaceCoverObjectURL(state.postCover);
+    state.postCover = null;
+    state.originalPostCover = "";
+    state.editingPostPath = null;
+    state.postExtraFm = {};
+    ui.postFormCard.hidden = true;
+  }
+
+  async function savePost() {
+    const title = ui.postTitle.value.trim();
+    if (!title) throw new Error("请填写文章标题。");
+    const published = formatPublished(ui.postPublished.value);
+    if (!published) throw new Error("请填写发布时间。");
+    const isEdit = !!state.editingPostPath;
+    let slug = isEdit
+      ? state.editingPostPath.split("/").pop().replace(/\.(md|mdx)$/i, "")
+      : ui.postSlug.value.trim().toLowerCase();
+    if (!isEdit) {
+      if (!/^[a-z0-9][a-z0-9_-]*$/.test(slug)) {
+        throw new Error("文件名标识只能包含小写字母、数字、连字符和下划线，且以字母或数字开头。");
+      }
+      if (state.tree.has("src/content/posts/" + slug + ".md") || state.tree.has("src/content/posts/" + slug + ".mdx")) {
+        throw new Error("已存在同名文章文件，请换一个标识。");
+      }
+    }
+    const changes = [];
+    let image = "";
+    if (state.postCover && state.postCover.existing) {
+      image = state.postCover.path;
+    } else if (state.postCover) {
+      const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+      const base = safeBaseName(state.postCover.originalName || "cover").slice(0, 40) || "cover";
+      const repoPath = makeUniqueRepoPath("public/images/posts/", base + "-" + stamp, state.postCover.ext);
+      image = "/" + repoPath.slice("public/".length);
+      const buffer = await state.postCover.blob.arrayBuffer();
+      changes.push({ path: repoPath, contentBase64: bytesToBase64(new Uint8Array(buffer)) });
+    }
+    if (state.originalPostCover && state.originalPostCover !== image) {
+      const oldRepo = managedCoverRepoPath(state.originalPostCover, "/images/posts/");
+      if (oldRepo) changes.push({ path: oldRepo, contentBase64: null });
+    }
+    const fm = { ...state.postExtraFm };
+    fm.title = title;
+    fm.published = published;
+    if (ui.postDraft.checked) fm.draft = true; else delete fm.draft;
+    if (ui.postPinned.checked) fm.pinned = true; else delete fm.pinned;
+    const desc = ui.postDesc.value.trim();
+    if (desc) fm.description = desc; else delete fm.description;
+    const category = ui.postCategory.value.trim();
+    if (category) fm.category = category; else delete fm.category;
+    const tags = parseTagInput(ui.postTags.value);
+    if (tags.length) fm.tags = tags; else delete fm.tags;
+    if (image) fm.image = image; else delete fm.image;
+    const markdown = serializeFrontmatter(fm, ui.postBody.value);
+    const path = state.editingPostPath || "src/content/posts/" + slug + ".md";
+    changes.unshift({ path, contentBase64: utf8ToBase64(markdown) });
+    const message = isEdit ? "chore(post): 更新文章「" + title + "」" : "feat(post): 发布文章「" + title + "」";
+    const sha = await commitChanges(message, changes);
+    closePostForm();
+    await afterCommit(sha, message);
+  }
+
+  async function deletePost(post) {
+    if (!window.confirm("确定删除文章「" + post.title + "」吗？此操作会立即提交到仓库。")) return;
+    const changes = [{ path: post.path, contentBase64: null }];
+    const coverRepo = managedCoverRepoPath(post.image, "/images/posts/");
+    if (coverRepo) changes.push({ path: coverRepo, contentBase64: null });
+    const message = "chore(post): 删除文章「" + post.title + "」";
+    const sha = await commitChanges(message, changes);
+    await afterCommit(sha, message);
+  }
+
+  // ---------- 项目 ----------
+  function addProjectLinkRow(link) {
+    const row = document.createElement("div");
+    row.className = "link-row";
+    const label = document.createElement("input");
+    label.type = "text";
+    label.placeholder = "名称，如 GitHub";
+    label.dataset.field = "label";
+    label.value = link && link.label ? link.label : "";
+    const icon = document.createElement("input");
+    icon.type = "text";
+    icon.placeholder = "图标（可选）";
+    icon.dataset.field = "icon";
+    icon.value = link && link.icon ? link.icon : "";
+    const value = document.createElement("input");
+    value.type = "text";
+    value.placeholder = "链接或说明";
+    value.dataset.field = "value";
+    value.value = link && link.value ? link.value : "";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-danger btn-sm";
+    remove.textContent = "删除";
+    remove.addEventListener("click", () => row.remove());
+    row.append(label, icon, value, remove);
+    ui.projLinks.append(row);
+  }
+
+  function readProjectLinks() {
+    const links = [];
+    ui.projLinks.querySelectorAll(".link-row").forEach((row) => {
+      const get = (field) => {
+        const el = row.querySelector('[data-field="' + field + '"]');
+        return el ? el.value.trim() : "";
+      };
+      const label = get("label");
+      const icon = get("icon");
+      const value = get("value");
+      if (!label && !value) return;
+      if (!label || !value) throw new Error("项目链接需要同时填写名称和链接/说明。");
+      links.push(icon ? { label, icon, value } : { label, value });
+    });
+    return links;
+  }
+
+  function renderProjects() {
+    ui.projectList.textContent = "";
+    if (!state.projects.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "还没有项目，点击右上角「新建项目」添加第一个吧。";
+      ui.projectList.append(empty);
+      return;
+    }
+    const keyword = state.search.project.trim().toLowerCase();
+    const sorted = [...state.projects]
+      .sort((a, b) => {
+        const ao = a.order !== "" && Number.isFinite(Number(a.order)) ? Number(a.order) : Infinity;
+        const bo = b.order !== "" && Number.isFinite(Number(b.order)) ? Number(b.order) : Infinity;
+        if (ao !== bo) return ao - bo;
+        return b.publishedTs - a.publishedTs;
+      })
+      .filter((proj) => {
+        if (!keyword) return true;
+        return [proj.title, proj.slug, proj.description, proj.status, proj.body, proj.tags.join(" ")]
+          .join(" ")
+          .toLowerCase()
+          .includes(keyword);
+      });
+    if (!sorted.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "没有匹配的项目。";
+      ui.projectList.append(empty);
+      return;
+    }
+    for (const proj of sorted) {
+      const card = document.createElement("div");
+      card.className = "item";
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const dateSpan = document.createElement("span");
+      dateSpan.textContent = proj.published ? String(proj.published) : proj.name;
+      meta.append(dateSpan);
+      if (proj.status) {
+        const st = document.createElement("span");
+        st.textContent = "· " + proj.status;
+        meta.append(st);
+      }
+      if (proj.draft) {
+        const badge = document.createElement("span");
+        badge.className = "badge warn";
+        badge.textContent = "草稿";
+        meta.append(badge);
+      }
+      for (const t of proj.tags) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = t;
+        meta.append(tag);
+      }
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      const viewLink = document.createElement("a");
+      viewLink.className = "btn btn-sm btn-ghost";
+      viewLink.href = "/projects/" + encodeURIComponent(proj.slug) + "/";
+      viewLink.target = "_blank";
+      viewLink.rel = "noopener";
+      viewLink.textContent = "查看";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => openProjectForm(proj));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => {
+        withBusy(delBtn, async () => {
+          try { await deleteProject(proj); } catch (err) { toast(friendlyError(err), "error", 6500); }
+        });
+      });
+      actions.append(viewLink, editBtn, delBtn);
+      head.append(meta, actions);
+
+      const title = document.createElement("div");
+      title.className = "item-body";
+      title.style.fontWeight = "700";
+      title.style.fontSize = "15px";
+      title.textContent = proj.title;
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      const source = proj.description || proj.body;
+      body.textContent = source.length > 220 ? source.slice(0, 220) + "…" : source || "（无简介与正文）";
+
+      card.append(head, title, body);
+      ui.projectList.append(card);
+    }
+  }
+
+  function openProjectForm(proj) {
+    state.editingProjectPath = proj ? proj.path : null;
+    state.projectExtraFm = proj ? { ...proj.fm } : {};
+    state.originalProjectCover = proj ? proj.image || "" : "";
+    replaceCoverObjectURL(state.projectCover);
+    state.projectCover = proj && proj.image
+      ? { existing: true, path: proj.image, url: coverUrl(proj.image) }
+      : null;
+    ui.projectFormTitle.textContent = proj ? "编辑项目" : "新建项目";
+    ui.projTitle.value = proj ? proj.title : "";
+    ui.projSlug.value = proj ? proj.slug : "";
+    ui.projSlug.disabled = !!proj;
+    ui.projPublished.value = proj ? proj.publishedInput : formatDateTimeInput(new Date());
+    ui.projStatus.value = proj ? proj.status : "";
+    ui.projOrder.value = proj ? proj.order : "";
+    ui.projTags.value = proj ? proj.tags.join(", ") : "";
+    ui.projDesc.value = proj ? proj.description : "";
+    ui.projBody.value = proj ? proj.body : "";
+    ui.projDraft.checked = proj ? proj.draft : false;
+    ui.projImageInput.value = "";
+    ui.projLinks.textContent = "";
+    const links = proj && proj.link && proj.link.length ? proj.link : [];
+    links.forEach((link) => addProjectLinkRow(link));
+    renderProjectCover();
+    const details = ui.projPreview.closest("details");
+    if (details) { details.open = false; ui.projPreview.textContent = ""; }
+    ui.projectFormCard.hidden = false;
+    ui.projectFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeProjectForm() {
+    replaceCoverObjectURL(state.projectCover);
+    state.projectCover = null;
+    state.originalProjectCover = "";
+    state.editingProjectPath = null;
+    state.projectExtraFm = {};
+    ui.projLinks.textContent = "";
+    ui.projectFormCard.hidden = true;
+  }
+
+  async function saveProject() {
+    const title = ui.projTitle.value.trim();
+    if (!title) throw new Error("请填写项目名称。");
+    const published = formatPublished(ui.projPublished.value);
+    if (!published) throw new Error("请填写发布时间。");
+    const isEdit = !!state.editingProjectPath;
+    let slug = isEdit
+      ? state.editingProjectPath.split("/").pop().replace(/\.(md|mdx)$/i, "")
+      : ui.projSlug.value.trim().toLowerCase();
+    if (!isEdit) {
+      if (!/^[a-z0-9][a-z0-9_-]*$/.test(slug)) {
+        throw new Error("文件名标识只能包含小写字母、数字、连字符和下划线，且以字母或数字开头。");
+      }
+      if (state.tree.has("src/content/projects/" + slug + ".md") || state.tree.has("src/content/projects/" + slug + ".mdx")) {
+        throw new Error("已存在同名项目文件，请换一个标识。");
+      }
+    }
+    const changes = [];
+    let image = "";
+    if (state.projectCover && state.projectCover.existing) {
+      image = state.projectCover.path;
+    } else if (state.projectCover) {
+      const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+      const base = safeBaseName(state.projectCover.originalName || "cover").slice(0, 40) || "cover";
+      const repoPath = makeUniqueRepoPath("public/images/projects/", base + "-" + stamp, state.projectCover.ext);
+      image = "/" + repoPath.slice("public/".length);
+      const buffer = await state.projectCover.blob.arrayBuffer();
+      changes.push({ path: repoPath, contentBase64: bytesToBase64(new Uint8Array(buffer)) });
+    }
+    if (state.originalProjectCover && state.originalProjectCover !== image) {
+      const oldRepo = managedCoverRepoPath(state.originalProjectCover, "/images/projects/");
+      if (oldRepo) changes.push({ path: oldRepo, contentBase64: null });
+    }
+    const fm = { ...state.projectExtraFm };
+    fm.title = title;
+    fm.published = published;
+    if (ui.projDraft.checked) fm.draft = true; else delete fm.draft;
+    const orderRaw = ui.projOrder.value.trim();
+    if (orderRaw !== "") {
+      const order = Number(orderRaw);
+      if (!Number.isFinite(order)) throw new Error("排序权重必须是数字。");
+      fm.order = order;
+    } else {
+      delete fm.order;
+    }
+    const status = ui.projStatus.value.trim();
+    if (status) fm.status = status; else delete fm.status;
+    const desc = ui.projDesc.value.trim();
+    if (desc) fm.description = desc; else delete fm.description;
+    const tags = parseTagInput(ui.projTags.value);
+    if (tags.length) fm.tags = tags; else delete fm.tags;
+    const links = readProjectLinks();
+    if (links.length) fm.link = links; else delete fm.link;
+    if (image) fm.image = image; else delete fm.image;
+    // 移除旧的空值字段，保持 frontmatter 干净
+    for (const key of Object.keys(fm)) {
+      if (fm[key] === undefined) delete fm[key];
+    }
+    const markdown = serializeFrontmatter(fm, ui.projBody.value);
+    const path = state.editingProjectPath || "src/content/projects/" + slug + ".md";
+    changes.unshift({ path, contentBase64: utf8ToBase64(markdown) });
+    const message = isEdit ? "chore(project): 更新项目「" + title + "」" : "feat(project): 新增项目「" + title + "」";
+    const sha = await commitChanges(message, changes);
+    closeProjectForm();
+    await afterCommit(sha, message);
+  }
+
+  async function deleteProject(proj) {
+    if (!window.confirm("确定删除项目「" + proj.title + "」吗？此操作会立即提交到仓库。")) return;
+    const changes = [{ path: proj.path, contentBase64: null }];
+    const coverRepo = managedCoverRepoPath(proj.image, "/images/projects/");
+    if (coverRepo) changes.push({ path: coverRepo, contentBase64: null });
+    const message = "chore(project): 删除项目「" + proj.title + "」";
+    const sha = await commitChanges(message, changes);
+    await afterCommit(sha, message);
+  }
+
   // ---------- 连接与事件 ----------
   function setConnected(user, repo) {
     state.user = user;
@@ -1406,11 +2810,15 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
     state.headSha = "";
     state.tree = new Map();
     state.dynamics = [];
+    state.posts = [];
+    state.projects = [];
     state.gallery = { albums: [] };
     localStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
     closeDynamicForm();
     closeAlbumForm();
+    closePostForm();
+    closeProjectForm();
     ui.appSection.hidden = true;
     ui.loginSection.hidden = false;
     ui.tokenInput.value = "";
@@ -1452,28 +2860,46 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.setAttribute("aria-selected", String(b === btn));
       });
-      $("#tab-dynamic").hidden = tab !== "dynamic";
-      $("#tab-gallery").hidden = tab !== "gallery";
+      ["dynamic", "gallery", "posts", "projects"].forEach((name) => {
+        $("#tab-" + name).hidden = tab !== name;
+      });
     });
   });
+
+  ui.dynSearch.addEventListener("input", () => {
+    state.search.dynamic = ui.dynSearch.value;
+    renderDynamics();
+  });
+  ui.albumSearch.addEventListener("input", () => {
+    state.search.album = ui.albumSearch.value;
+    renderAlbums();
+  });
+  ui.postSearch.addEventListener("input", () => {
+    state.search.post = ui.postSearch.value;
+    renderPosts();
+  });
+  ui.projectSearch.addEventListener("input", () => {
+    state.search.project = ui.projectSearch.value;
+    renderProjects();
+  });
+
+  wirePreview(ui.dynBody, ui.dynPreview, ui.dynPreview.closest("details"));
+  wirePreview(ui.postBody, ui.postPreview, ui.postPreview.closest("details"));
+  wirePreview(ui.projBody, ui.projPreview, ui.projPreview.closest("details"));
 
   ui.newDynamicBtn.addEventListener("click", () => openDynamicForm(null));
   ui.cancelDynamicBtn.addEventListener("click", closeDynamicForm);
   ui.dynFileInput.addEventListener("change", () => {
-    for (const file of Array.from(ui.dynFileInput.files || [])) {
-      const ext = imageExt(file);
-      if (!ext) {
-        toast("跳过不支持的图片格式：" + file.name, "error");
-        continue;
-      }
-      if (file.size > MAX_IMAGE_BYTES) {
-        toast("跳过超过 15MB 的图片：" + file.name, "error");
-        continue;
-      }
-      state.dynamicImages.push({ file, url: URL.createObjectURL(file) });
-    }
+    addDynamicFiles(ui.dynFileInput.files);
     ui.dynFileInput.value = "";
-    renderDynamicImages();
+  });
+  wireDropzone(ui.dynDropzone, ui.dynFileInput, (files) => addDynamicFiles(files));
+  ui.dynBody.addEventListener("paste", (e) => {
+    const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+    const files = items.filter((item) => item.kind === "file" && item.type.startsWith("image/")).map((item) => item.getAsFile()).filter(Boolean);
+    if (!files.length) return;
+    e.preventDefault();
+    addDynamicFiles(files);
   });
   ui.saveDynamicBtn.addEventListener("click", () => {
     withBusy(ui.saveDynamicBtn, async () => {
@@ -1488,13 +2914,51 @@ input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px
   ui.newAlbumBtn.addEventListener("click", () => openAlbumForm(null));
   ui.cancelAlbumBtn.addEventListener("click", closeAlbumForm);
   ui.albumFileInput.addEventListener("change", () => {
-    addAlbumFiles(Array.from(ui.albumFileInput.files || []));
+    addAlbumFiles(ui.albumFileInput.files);
     ui.albumFileInput.value = "";
   });
+  wireDropzone(ui.albumDropzone, ui.albumFileInput, (files) => addAlbumFiles(files));
   ui.saveAlbumBtn.addEventListener("click", () => {
     withBusy(ui.saveAlbumBtn, async () => {
       try {
         await saveAlbum();
+      } catch (err) {
+        toast(friendlyError(err), "error", 6500);
+      }
+    });
+  });
+
+  ui.newPostBtn.addEventListener("click", () => openPostForm(null));
+  ui.cancelPostBtn.addEventListener("click", closePostForm);
+  ui.postCoverInput.addEventListener("change", async () => {
+    const file = ui.postCoverInput.files && ui.postCoverInput.files[0];
+    ui.postCoverInput.value = "";
+    if (!file) return;
+    try { await pickCoverFile(file, "post"); } catch (err) { toast(friendlyError(err), "error", 6500); }
+  });
+  ui.savePostBtn.addEventListener("click", () => {
+    withBusy(ui.savePostBtn, async () => {
+      try {
+        await savePost();
+      } catch (err) {
+        toast(friendlyError(err), "error", 6500);
+      }
+    });
+  });
+
+  ui.newProjectBtn.addEventListener("click", () => openProjectForm(null));
+  ui.cancelProjectBtn.addEventListener("click", closeProjectForm);
+  ui.addProjLinkBtn.addEventListener("click", () => addProjectLinkRow(null));
+  ui.projImageInput.addEventListener("change", async () => {
+    const file = ui.projImageInput.files && ui.projImageInput.files[0];
+    ui.projImageInput.value = "";
+    if (!file) return;
+    try { await pickCoverFile(file, "project"); } catch (err) { toast(friendlyError(err), "error", 6500); }
+  });
+  ui.saveProjectBtn.addEventListener("click", () => {
+    withBusy(ui.saveProjectBtn, async () => {
+      try {
+        await saveProject();
       } catch (err) {
         toast(friendlyError(err), "error", 6500);
       }
