@@ -37,6 +37,7 @@ yarn.lock
 
 # docs
 Firefly-docs/
+HANDOFF.md
 
 # lite 版本
 Firefly-Lite/
