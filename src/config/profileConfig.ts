@@ -12,7 +12,7 @@ export const profileConfig: ProfileConfig = {
 	name: "Cyun",
 
 	// 个人签名
-	bio: "你好，我是 Cyun，欢迎来到我的个人主页。",
+	bio: "你好，我是 Cyun，一名视频服务端工程师，专注 C/C++ 与性能优化。",
 
 	// 链接配置
 	// 已经预装的图标集：fa7-brands，fa7-regular，fa7-solid，material-symbols，simple-icons
