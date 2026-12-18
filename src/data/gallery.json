@@ -1,3 +1,15 @@
 {
-  "albums": []
+  "albums": [
+    {
+      "id": "shenyue",
+      "name": "月神殿",
+      "description": "安利每一个人，月姐超美超萌呜呜呜呜",
+      "date": "2026-12-19",
+      "location": "苏州",
+      "tags": [
+        "沈月"
+      ],
+      "cover": "/gallery/shenyue/img_5232.webp"
+    }
+  ]
 }
