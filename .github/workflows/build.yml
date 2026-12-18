@@ -67,9 +67,9 @@ jobs:
         run: pnpm astro build
 
       - name: Install Chromium for code group tests
-        if: matrix.node == 22
+        if: matrix.node == 22 && hashFiles('src/content/posts/code-examples.md') != ''
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Test code groups in the production build
-        if: matrix.node == 22
+        if: matrix.node == 22 && hashFiles('src/content/posts/code-examples.md') != ''
         run: pnpm test:code-groups
