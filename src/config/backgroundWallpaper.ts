@@ -116,11 +116,6 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 					url: "mailto:xiaye@msn.com",
 				},
 				{
-					name: "Sponsor",
-					icon: "material-symbols:favorite",
-					url: "https://blog.cuteleaf.cn/sponsor/",
-				},
-				{
 					name: "RSS",
 					icon: "fa7-solid:rss",
 					url: "/rss/",
@@ -141,8 +136,8 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			enable: {
 				// 桌面端是否启用水波纹动画效果
 				desktop: true,
-				// 移动端是否启用水波纹动画效果
-				mobile: true,
+				// 移动端是否启用水波纹动画效果（开启 Canvas 重绘，移动端关闭可提升滚动流畅度）
+				mobile: false,
 			},
 		},
 		// 渐变过渡效果配置，当水波纹关闭时自动启用，提供壁纸底部到背景色的平滑过渡

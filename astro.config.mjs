@@ -136,7 +136,9 @@ export default defineConfig({
 			cache: true,
 			preload: {
 				hover: true,
-				visible: true,
+				// 关闭视口内自动预取，避免首屏额外抓取多页 HTML（约 500KB）
+				// 移动端流量和性能更友好，需要再交互才加载
+				visible: false,
 			},
 			accessibility: true,
 			updateHead: true,
