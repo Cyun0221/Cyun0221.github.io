@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cyun 内容管理</title>
+<style>
+:root {
+  --primary: #0f9b8e;
+  --primary-dark: #0b7f75;
+  --primary-soft: rgba(15, 155, 142, 0.12);
+  --bg: #f1f5f4;
+  --card: #ffffff;
+  --text: #182220;
+  --muted: #667572;
+  --line: #dfe8e6;
+  --danger: #d64545;
+  --danger-soft: rgba(214, 69, 69, 0.12);
+  --radius: 16px;
+  --shadow: 0 8px 28px rgba(16, 50, 46, 0.07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101817;
+    --card: #172220;
+    --text: #e8f1ef;
+    --muted: #94a8a4;
+    --line: #2a3b38;
+    --primary: #35c4b5;
+    --primary-dark: #22a99b;
+    --primary-soft: rgba(53, 196, 181, 0.15);
+    --danger: #ff7a7a;
+    --danger-soft: rgba(255, 122, 122, 0.15);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: linear-gradient(135deg, #0f9b8e, #34d399);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px;
+}
+.brand small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.top-links { display: flex; gap: 10px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+.card + .card, .section-head + .card, .card + .section-head { margin-top: 16px; }
+h2 { margin: 0; font-size: 17px; }
+h3 { margin: 0 0 8px; font-size: 15px; }
+.login-card { max-width: 640px; margin: 30px auto; }
+.login-card p { color: var(--muted); margin: 0 0 14px; }
+.login-card ol { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+.login-card li { margin-bottom: 4px; }
+code {
+  background: var(--primary-soft);
+  color: var(--text);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--text); }
+.field .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+input[type="text"], input[type="password"], input[type="date"], input[type="datetime-local"], input[type="url"], textarea, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+select option { background: var(--card); color: var(--text); }
+textarea { resize: vertical; min-height: 110px; line-height: 1.65; }
+input[type="file"] { font-size: 13px; color: var(--muted); max-width: 100%; }
+input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 15px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .15s, border-color .15s, opacity .15s, transform .1s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--primary); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-danger { color: var(--danger); border-color: transparent; background: var(--danger-soft); }
+.btn-danger:hover { border-color: var(--danger); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn-ghost { background: transparent; }
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.conn-info { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+.tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+  margin-bottom: 16px;
+  width: fit-content;
+  max-width: 100%;
+}
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 20px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn[aria-selected="true"] { background: var(--primary); color: #fff; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.form-card { margin-bottom: 16px; }
+.form-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.item-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge.warn { background: var(--danger-soft); color: var(--danger); }
+.item-body { white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; }
+.item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 38px 20px;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 14px;
+  background: var(--card);
+}
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.tile {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+.tile img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--line); }
+.tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; }
+.tile-name { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+.album-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.album-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--line); display: block; }
+.album-cover-empty { width: 100%; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; color: var(--muted); background: var(--bg); font-size: 13px; }
+.album-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.album-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.album-title { font-size: 15px; font-weight: 700; }
+.album-desc { color: var(--muted); font-size: 13px; }
+.album-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag { font-size: 11px; background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 999px; }
+.album-card .item-actions { margin-top: auto; padding-top: 8px; }
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+.login-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.error-text { color: var(--danger); font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+.last-commit { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.last-commit a { font-weight: 600; }
+#toasts { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.toast {
+  background: #182220;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  font-size: 13px;
+  transition: opacity .25s, transform .25s;
+  word-break: break-word;
+}
+.toast.success { background: #0f9b8e; }
+.toast.error { background: #c93b3b; }
+.toast.hide { opacity: 0; transform: translateY(6px); }
+@media (max-width: 680px) {
+  main { padding: 14px; }
+  .card { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .album-grid { grid-template-columns: 1fr; }
+  .brand small { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">C</span>
+      <span>Cyun 内容管理 <small>动态 · 相册</small></span>
+    </div>
+    <div class="top-links">
+      <a href="/" target="_blank" rel="noopener">打开站点</a>
+      <a href="https://github.com/Cyun0221/Cyun0221.github.io/actions" target="_blank" rel="noopener">部署状态</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="loginSection" class="card login-card">
+    <h2>连接 GitHub 仓库</h2>
+    <p style="margin-top:10px">这个页面用于直接发布动态、管理相册。保存后会通过 GitHub API 提交到仓库，并自动触发 GitHub Pages 重新部署（通常需要 1–2 分钟）。</p>
+    <ol>
+      <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained token 创建页</a></li>
+      <li>Token name 随意填写，Expiration 按需选择</li>
+      <li>Repository access 选择 <strong>Only select repositories</strong> → <code>Cyun0221/Cyun0221.github.io</code></li>
+      <li>Repository permissions 中找到 <strong>Contents</strong>，设置为 <strong>Read and write</strong></li>
+      <li>点击 Generate token，复制生成的 Token 填到下面</li>
+    </ol>
+    <div class="login-form">
+      <div class="field">
+        <label for="tokenInput">GitHub Token</label>
+        <input id="tokenInput" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off" spellcheck="false">
+        <span class="hint">Token 只保存在当前浏览器中，只会发送给 api.github.com。</span>
+      </div>
+      <div class="login-row">
+        <label class="checkbox-row"><input id="rememberToken" type="checkbox" checked> 记住 Token（保存在本浏览器）</label>
+        <button id="connectBtn" class="btn btn-primary" type="button">连接并加载内容</button>
+      </div>
+      <div id="loginError" class="error-text" hidden></div>
+    </div>
+  </section>
+
+  <section id="appSection" hidden>
+    <div class="toolbar">
+      <div class="conn-info">
+        <span class="dot"></span>
+        <span id="connInfo">已连接</span>
+      </div>
+      <div class="item-actions">
+        <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">刷新</button>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">退出</button>
+      </div>
+    </div>
+    <div id="lastCommit" class="last-commit" hidden></div>
+
+    <nav class="tabs" role="tablist" aria-label="内容管理">
+      <button class="tab-btn" type="button" role="tab" data-tab="dynamic" aria-selected="true">动态</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="gallery" aria-selected="false">相册</button>
+    </nav>
+
+    <section id="tab-dynamic" role="tabpanel">
+      <div class="section-head">
+        <h2>动态</h2>
+        <button id="newDynamicBtn" class="btn btn-primary" type="button">+ 发布动态</button>
+      </div>
+
+      <div id="dynamicFormCard" class="card form-card" hidden style="margin-top:14px">
+        <div class="form-title">
+          <h3 id="dynamicFormTitle">发布动态</h3>
+          <button id="cancelDynamicBtn" class="btn btn-ghost btn-sm" type="button">收起</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="dynPublished">发布时间</label>
+            <input id="dynPublished" type="datetime-local" step="1">
+          </div>
+          <div class="field">
+            <label for="dynLocation">地点 <span class="hint">可选</span></label>
+            <input id="dynLocation" type="text" placeholder="例如：上海" maxlength="50">
+          </div>
+          <div class="field full">
+            <label for="dynBody">正文 <span class="hint">支持 Markdown</span></label>
+            <textarea id="dynBody" rows="6" placeholder="分享此刻的想法…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="dynFileInput">添加图片 <span class="hint">可选，支持 jpg/png/webp/avif/gif，单张不超过 15MB；保存后会自动追加到正文末尾</span></label>
+            <input id="dynFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+            <div id="dynImageList" class="image-grid"></div>
+          </div>
+          <div class="field full">
+            <label class="checkbox-row"><input id="dynPinned" type="checkbox"> 置顶这条动态</label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="saveDynamicBtn" class="btn btn-primary" type="button">保存并发布</button>
+        </div>
+      </div>
+
+      <div id="dynamicList" class="list"></div>
+    </section>
+
+    <section id="tab-gallery" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>相册</h2>
+        <button id="newAlbumBtn" class="btn btn-primary" type="button">+ 新建相册</button>
+      </div>
+
+      <div id="albumFormCard" class="card form-card" hidden style="margin-top:14px">
+        <div class="form-title">
+          <h3 id="albumFormTitle">新建相册</h3>
+          <button id="cancelAlbumBtn" class="btn btn-ghost btn-sm" type="button">收起</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="albumId">相册 ID <span class="hint">用于网址和目录，小写字母/数字/连字符/下划线</span></label>
+            <input id="albumId" type="text" placeholder="例如：shanghai-2026" maxlength="60" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="albumName">相册名称</label>
+            <input id="albumName" type="text" placeholder="例如：上海街头" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="albumDate">日期 <span class="hint">可选</span></label>
+            <input id="albumDate" type="date">
+          </div>
+          <div class="field">
+            <label for="albumLocation">地点 <span class="hint">可选</span></label>
+            <input id="albumLocation" type="text" placeholder="例如：上海" maxlength="50">
+          </div>
+          <div class="field full">
+            <label for="albumDesc">描述 <span class="hint">可选</span></label>
+            <textarea id="albumDesc" rows="2" placeholder="简单介绍一下这个相册…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="albumTags">标签 <span class="hint">可选，多个标签用逗号分隔</span></label>
+            <input id="albumTags" type="text" placeholder="旅行, 日常" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="albumPassword">访问密码 <span class="hint">可选，填写后相册加密</span></label>
+            <input id="albumPassword" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="albumPasswordHint">密码提示 <span class="hint">可选</span></label>
+            <input id="albumPasswordHint" type="text" maxlength="60">
+          </div>
+          <div class="field full">
+            <label for="albumCoverSelect">封面图</label>
+            <select id="albumCoverSelect"></select>
+            <span class="hint">默认自动使用 cover.*，没有时使用第一张图片。</span>
+          </div>
+          <div class="field full">
+            <label for="albumFileInput">上传图片 <span class="hint">支持 jpg/png/webp/avif/gif，单张不超过 15MB</span></label>
+            <input id="albumFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+            <div id="albumImageList" class="image-grid"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="saveAlbumBtn" class="btn btn-primary" type="button">保存相册</button>
+        </div>
+      </div>
+
+      <div id="albumList" class="album-grid"></div>
+    </section>
+  </section>
+</main>
+
+<div id="toasts"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const OWNER = "Cyun0221";
+  const REPO = "Cyun0221.github.io";
+  const API = "https://api.github.com";
+  const TOKEN_KEY = "cyun_admin_token";
+  const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+  const IMG_RE = /\.(jpe?g|png|webp|avif|gif)$/i;
+  const MIME_EXT = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "image/gif": "gif",
+  };
+
+  const state = {
+    token: "",
+    branch: "master",
+    headSha: "",
+    treeSha: "",
+    tree: new Map(),
+    gallery: { albums: [] },
+    dynamics: [],
+    user: null,
+    editingDynamicPath: null,
+    dynamicImages: [],
+    editingAlbumId: null,
+    albumFiles: [],
+    albumDeleted: [],
+    coverChoice: "auto",
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  const ui = {
+    loginSection: $("#loginSection"),
+    appSection: $("#appSection"),
+    tokenInput: $("#tokenInput"),
+    rememberToken: $("#rememberToken"),
+    connectBtn: $("#connectBtn"),
+    loginError: $("#loginError"),
+    connInfo: $("#connInfo"),
+    refreshBtn: $("#refreshBtn"),
+    logoutBtn: $("#logoutBtn"),
+    lastCommit: $("#lastCommit"),
+    newDynamicBtn: $("#newDynamicBtn"),
+    dynamicFormCard: $("#dynamicFormCard"),
+    dynamicFormTitle: $("#dynamicFormTitle"),
+    dynPublished: $("#dynPublished"),
+    dynLocation: $("#dynLocation"),
+    dynPinned: $("#dynPinned"),
+    dynBody: $("#dynBody"),
+    dynFileInput: $("#dynFileInput"),
+    dynImageList: $("#dynImageList"),
+    saveDynamicBtn: $("#saveDynamicBtn"),
+    cancelDynamicBtn: $("#cancelDynamicBtn"),
+    dynamicList: $("#dynamicList"),
+    newAlbumBtn: $("#newAlbumBtn"),
+    albumFormCard: $("#albumFormCard"),
+    albumFormTitle: $("#albumFormTitle"),
+    albumId: $("#albumId"),
+    albumName: $("#albumName"),
+    albumDesc: $("#albumDesc"),
+    albumDate: $("#albumDate"),
+    albumLocation: $("#albumLocation"),
+    albumTags: $("#albumTags"),
+    albumPassword: $("#albumPassword"),
+    albumPasswordHint: $("#albumPasswordHint"),
+    albumCoverSelect: $("#albumCoverSelect"),
+    albumFileInput: $("#albumFileInput"),
+    albumImageList: $("#albumImageList"),
+    saveAlbumBtn: $("#saveAlbumBtn"),
+    cancelAlbumBtn: $("#cancelAlbumBtn"),
+    albumList: $("#albumList"),
+    toasts: $("#toasts"),
+  };
+
+  // ---------- 通用工具 ----------
+  function toast(message, type = "info", duration = 4200) {
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.textContent = message;
+    ui.toasts.append(el);
+    setTimeout(() => {
+      el.classList.add("hide");
+      setTimeout(() => el.remove(), 300);
+    }, duration);
+  }
+
+  function showLoginError(message) {
+    ui.loginError.textContent = message || "";
+    ui.loginError.hidden = !message;
+  }
+
+  function base64ToBytes(b64) {
+    const clean = String(b64).replace(/\s+/g, "");
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function utf8ToBase64(text) {
+    return bytesToBase64(new TextEncoder().encode(text));
+  }
+
+  function base64ToUtf8(b64) {
+    return new TextDecoder("utf-8").decode(base64ToBytes(b64));
+  }
+
+  async function api(path, options = {}) {
+    const { method = "GET", body } = options;
+    const headers = {
+      Authorization: "Bearer " + state.token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const res = await fetch(API + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let message = "HTTP " + res.status;
+      try {
+        const data = await res.json();
+        if (data && data.message) message = data.message;
+      } catch (_) {}
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+    if (res.status === 204) return null;
+    return res.json();
+  }
+
+  function friendlyError(err) {
+    if (!err) return "未知错误";
+    if (err.status === 401) return "Token 无效或已过期，请重新生成并填入。";
+    if (err.status === 403) return "没有权限：" + err.message + "（请确认 Token 拥有本仓库 Contents 读写权限）";
+    if (err.status === 404) return "未找到仓库或分支，请确认 Token 有权限访问 " + OWNER + "/" + REPO + "。";
+    if (err.status === 422) return "提交冲突或参数错误：" + err.message + "（如刚有新提交，请刷新后重试）";
+    return err.message || String(err);
+  }
+
+  function rawUrl(path) {
+    const encoded = String(path).split("/").map(encodeURIComponent).join("/");
+    return "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + state.headSha + "/" + encoded;
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function formatDateTimeInput(date) {
+    return (
+      date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) +
+      "T" + pad2(date.getHours()) + ":" + pad2(date.getMinutes()) + ":" + pad2(date.getSeconds())
+    );
+  }
+
+  function toLocalInput(publishedText) {
+    const m = String(publishedText).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return formatDateTimeInput(new Date());
+    return m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + (m[6] || "00");
+  }
+
+  function formatPublished(value) {
+    if (!value) return "";
+    let v = value.replace("T", " ");
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v)) v += ":00";
+    return v.slice(0, 19);
+  }
+
+  function imageExt(file) {
+    if (MIME_EXT[file.type]) return MIME_EXT[file.type];
+    const m = String(file.name).match(/\.(jpe?g|png|webp|avif|gif)$/i);
+    if (!m) return null;
+    const ext = m[1].toLowerCase();
+    return ext === "jpeg" ? "jpg" : ext;
+  }
+
+  function safeBaseName(name) {
+    const withoutExt = String(name).replace(/\.[^.]+$/, "");
+    const ascii = withoutExt
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase();
+    return ascii || "image";
+  }
+
+  async function withBusy(button, action) {
+    const oldText = button ? button.textContent : "";
+    if (button) {
+      button.disabled = true;
+      button.textContent = "处理中…";
+    }
+    try {
+      await action();
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = oldText;
+      }
+    }
+  }
+
+  // ---------- 解析与加载 ----------
+  function parseDynamic(path, text) {
+    const m = String(text).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    const fm = {};
+    let body = String(text);
+    if (m) {
+      body = m[2];
+      for (const line of m[1].split(/\r?\n/)) {
+        const idx = line.indexOf(":");
+        if (idx < 0) continue;
+        const key = line.slice(0, idx).trim();
+        let value = line.slice(idx + 1).trim();
+        if (value.startsWith('"') && value.endsWith('"')) {
+          try { value = JSON.parse(value); } catch (_) { value = value.slice(1, -1); }
+        } else if (value.startsWith("'") && value.endsWith("'")) {
+          value = value.slice(1, -1);
+        }
+        fm[key] = value;
+      }
+    }
+    const publishedText = fm.published || "";
+    const publishedTs = Date.parse(publishedText.replace(" ", "T")) || 0;
+    return {
+      path,
+      name: path.split("/").pop(),
+      publishedText,
+      publishedInput: toLocalInput(publishedText),
+      pinned: String(fm.pinned).toLowerCase() === "true",
+      location: fm.location || "",
+      body: body.trim(),
+      publishedTs,
+    };
+  }
+
+  async function refreshAll() {
+    const ref = await api("/repos/" + OWNER + "/" + REPO + "/git/ref/heads/" + encodeURIComponent(state.branch));
+    const refObj = Array.isArray(ref) ? ref[0] : ref;
+    state.headSha = refObj.object.sha;
+
+    const commit = await api("/repos/" + OWNER + "/" + REPO + "/git/commits/" + state.headSha);
+    state.treeSha = commit.tree.sha;
+
+    const treeRes = await api("/repos/" + OWNER + "/" + REPO + "/git/trees/" + state.treeSha + "?recursive=1");
+    state.tree = new Map();
+    for (const item of treeRes.tree || []) {
+      if (item.type === "blob") state.tree.set(item.path, item);
+    }
+
+    const galleryEntry = state.tree.get("src/data/gallery.json");
+    if (galleryEntry) {
+      const blob = await api("/repos/" + OWNER + "/" + REPO + "/git/blobs/" + galleryEntry.sha);
+      const parsed = JSON.parse(base64ToUtf8(blob.content));
+      state.gallery = { albums: Array.isArray(parsed.albums) ? parsed.albums : [] };
+    } else {
+      state.gallery = { albums: [] };
+    }
+
+    const dynPaths = [...state.tree.keys()]
+      .filter((p) => /^src\/content\/dynamic\/[^/]+\.md$/.test(p))
+      .sort();
+    const dynamics = [];
+    for (let i = 0; i < dynPaths.length; i += 8) {
+      const batch = dynPaths.slice(i, i + 8);
+      const loaded = await Promise.all(batch.map(async (path) => {
+        const entry = state.tree.get(path);
+        const blob = await api("/repos/" + OWNER + "/" + REPO + "/git/blobs/" + entry.sha);
+        return parseDynamic(path, base64ToUtf8(blob.content));
+      }));
+      dynamics.push(...loaded);
+    }
+    state.dynamics = dynamics;
+
+    renderDynamics();
+    renderAlbums();
+  }
+
+  async function commitChanges(message, changes) {
+    if (!changes.length) return null;
+    const ref = await api("/repos/" + OWNER + "/" + REPO + "/git/ref/heads/" + encodeURIComponent(state.branch));
+    const refObj = Array.isArray(ref) ? ref[0] : ref;
+    const headSha = refObj.object.sha;
+    const headCommit = await api("/repos/" + OWNER + "/" + REPO + "/git/commits/" + headSha);
+    const treeSha = headCommit.tree.sha;
+
+    const treeItems = [];
+    for (const change of changes) {
+      if (change.contentBase64 === null) {
+        treeItems.push({ path: change.path, mode: "100644", type: "blob", sha: null });
+      } else {
+        const blob = await api("/repos/" + OWNER + "/" + REPO + "/git/blobs", {
+          method: "POST",
+          body: { content: change.contentBase64, encoding: "base64" },
+        });
+        treeItems.push({ path: change.path, mode: "100644", type: "blob", sha: blob.sha });
+      }
+    }
+
+    const newTree = await api("/repos/" + OWNER + "/" + REPO + "/git/trees", {
+      method: "POST",
+      body: { base_tree: treeSha, tree: treeItems },
+    });
+    const newCommit = await api("/repos/" + OWNER + "/" + REPO + "/git/commits", {
+      method: "POST",
+      body: { message, tree: newTree.sha, parents: [headSha] },
+    });
+    await api("/repos/" + OWNER + "/" + REPO + "/git/refs/heads/" + encodeURIComponent(state.branch), {
+      method: "PATCH",
+      body: { sha: newCommit.sha, force: false },
+    });
+    return newCommit.sha;
+  }
+
+  function showLastCommit(sha, message) {
+    ui.lastCommit.hidden = false;
+    ui.lastCommit.textContent = "";
+    const text = document.createTextNode("最近一次提交：" + message + " ");
+    const link = document.createElement("a");
+    link.href = "https://github.com/" + OWNER + "/" + REPO + "/commit/" + sha;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = sha.slice(0, 7);
+    ui.lastCommit.append(text, link);
+  }
+
+  async function afterCommit(sha, message) {
+    showLastCommit(sha, message);
+    toast("已提交，GitHub Actions 正在部署，约 1–2 分钟后生效。", "success", 5500);
+    await refreshAll();
+  }
+
+  // ---------- 动态 ----------
+  function renderDynamicImages() {
+    ui.dynImageList.textContent = "";
+    if (!state.dynamicImages.length) return;
+    state.dynamicImages.forEach((item, index) => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      const img = document.createElement("img");
+      img.src = item.url;
+      img.alt = item.file.name;
+      const foot = document.createElement("div");
+      foot.className = "tile-foot";
+      const name = document.createElement("span");
+      name.className = "tile-name";
+      name.textContent = item.file.name;
+      name.title = item.file.name;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-danger btn-sm";
+      btn.textContent = "移除";
+      btn.addEventListener("click", () => {
+        URL.revokeObjectURL(item.url);
+        state.dynamicImages.splice(index, 1);
+        renderDynamicImages();
+      });
+      foot.append(name, btn);
+      tile.append(img, foot);
+      ui.dynImageList.append(tile);
+    });
+  }
+
+  function openDynamicForm(dyn) {
+    state.editingDynamicPath = dyn ? dyn.path : null;
+    state.dynamicImages.forEach((item) => URL.revokeObjectURL(item.url));
+    state.dynamicImages = [];
+    ui.dynamicFormTitle.textContent = dyn ? "编辑动态" : "发布动态";
+    ui.dynPublished.value = dyn ? dyn.publishedInput : formatDateTimeInput(new Date());
+    ui.dynLocation.value = dyn ? dyn.location : "";
+    ui.dynPinned.checked = dyn ? dyn.pinned : false;
+    ui.dynBody.value = dyn ? dyn.body : "";
+    ui.dynFileInput.value = "";
+    renderDynamicImages();
+    ui.dynamicFormCard.hidden = false;
+    ui.dynamicFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeDynamicForm() {
+    state.editingDynamicPath = null;
+    state.dynamicImages.forEach((item) => URL.revokeObjectURL(item.url));
+    state.dynamicImages = [];
+    ui.dynamicFormCard.hidden = true;
+  }
+
+  function uniqueDynamicPath(published) {
+    const stamp = published.slice(0, 10) + "-" + published.slice(11, 19).replace(/:/g, "");
+    let path = "src/content/dynamic/" + stamp + ".md";
+    let n = 2;
+    while (state.tree.has(path)) path = "src/content/dynamic/" + stamp + "-" + n++ + ".md";
+    return path;
+  }
+
+  async function saveDynamic() {
+    const published = formatPublished(ui.dynPublished.value);
+    if (!published) throw new Error("请填写发布时间。");
+    const location = ui.dynLocation.value.trim();
+    const pinned = ui.dynPinned.checked;
+    let body = ui.dynBody.value.trim();
+    if (!body && !state.dynamicImages.length) throw new Error("请填写正文或至少添加一张图片。");
+
+    const changes = [];
+    const stamp =
+      published.slice(0, 10).replace(/-/g, "") + "-" + published.slice(11, 19).replace(/:/g, "");
+    for (let i = 0; i < state.dynamicImages.length; i++) {
+      const item = state.dynamicImages[i];
+      const ext = imageExt(item.file);
+      if (!ext) throw new Error("不支持的图片格式：" + item.file.name);
+      let fileName = "dyn-" + stamp + "-" + (i + 1) + "." + ext;
+      let n = 2;
+      while (state.tree.has("public/images/dynamic/" + fileName)) {
+        fileName = "dyn-" + stamp + "-" + (i + 1) + "-" + n++ + "." + ext;
+      }
+      const buffer = await item.file.arrayBuffer();
+      changes.push({
+        path: "public/images/dynamic/" + fileName,
+        contentBase64: bytesToBase64(new Uint8Array(buffer)),
+      });
+      body += (body ? "\n\n" : "") + "![](/images/dynamic/" + fileName + ")";
+    }
+
+    const fm = ["---", "published: " + published];
+    if (pinned) fm.push("pinned: true");
+    if (location) fm.push("location: " + JSON.stringify(location));
+    fm.push("---", "");
+    const markdown = fm.join("\n") + "\n" + body.trim() + "\n";
+
+    const isEdit = !!state.editingDynamicPath;
+    const path = state.editingDynamicPath || uniqueDynamicPath(published);
+    changes.unshift({ path, contentBase64: utf8ToBase64(markdown) });
+
+    const message = isEdit ? "chore(dynamic): 更新动态" : "feat(dynamic): 发布新动态";
+    const sha = await commitChanges(message, changes);
+    closeDynamicForm();
+    await afterCommit(sha, message);
+  }
+
+  async function deleteDynamic(dyn) {
+    if (!window.confirm("确定删除这条动态吗？此操作会立即提交到仓库。")) return;
+    const message = "chore(dynamic): 删除动态";
+    const sha = await commitChanges(message, [{ path: dyn.path, contentBase64: null }]);
+    await afterCommit(sha, message);
+  }
+
+  function renderDynamics() {
+    ui.dynamicList.textContent = "";
+    if (!state.dynamics.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "还没有动态，点击右上角「发布动态」写第一条吧。";
+      ui.dynamicList.append(empty);
+      return;
+    }
+    const sorted = [...state.dynamics].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return b.publishedTs - a.publishedTs;
+    });
+    for (const dyn of sorted) {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const dateSpan = document.createElement("span");
+      dateSpan.textContent = dyn.publishedText || dyn.name;
+      meta.append(dateSpan);
+      if (dyn.location) {
+        const loc = document.createElement("span");
+        loc.textContent = "📍 " + dyn.location;
+        meta.append(loc);
+      }
+      if (dyn.pinned) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "置顶";
+        meta.append(badge);
+      }
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => openDynamicForm(dyn));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => {
+        withBusy(delBtn, async () => {
+          try { await deleteDynamic(dyn); } catch (err) { toast(friendlyError(err), "error", 6500); }
+        });
+      });
+      actions.append(editBtn, delBtn);
+      head.append(meta, actions);
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      const preview = dyn.body.replace(/!\[[^\]]*\]\([^)]+\)/g, "[图片]");
+      body.textContent = preview.length > 220 ? preview.slice(0, 220) + "…" : preview || "（仅图片）";
+
+      card.append(head, body);
+      ui.dynamicList.append(card);
+    }
+  }
+
+  // ---------- 相册 ----------
+  function albumImageEntries(id) {
+    const prefix = "public/gallery/" + id + "/";
+    return [...state.tree.values()]
+      .filter((entry) => {
+        if (!entry.path.startsWith(prefix)) return false;
+        const rest = entry.path.slice(prefix.length);
+        return !rest.includes("/") && IMG_RE.test(rest);
+      })
+      .map((entry) => ({
+        name: entry.path.slice(prefix.length),
+        path: entry.path,
+        sha: entry.sha,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function albumCoverEntry(album) {
+    const imgs = albumImageEntries(album.id);
+    if (album.cover) {
+      const target = String(album.cover).replace(/^\/+/, "");
+      const found = imgs.find((img) => "gallery/" + album.id + "/" + img.name === target);
+      if (found) return found;
+    }
+    return imgs.find((img) => /^cover\./i.test(img.name)) || imgs[0] || null;
+  }
+
+  function renderAlbumFiles() {
+    const select = ui.albumCoverSelect;
+    select.textContent = "";
+    const autoOpt = document.createElement("option");
+    autoOpt.value = "auto";
+    autoOpt.textContent = "自动（优先 cover.*，否则第一张）";
+    select.append(autoOpt);
+    for (const file of state.albumFiles) {
+      const opt = document.createElement("option");
+      opt.value = file.name;
+      opt.textContent = file.name;
+      select.append(opt);
+    }
+    if (state.coverChoice !== "auto" && state.albumFiles.some((f) => f.name === state.coverChoice)) {
+      select.value = state.coverChoice;
+    } else {
+      state.coverChoice = "auto";
+      select.value = "auto";
+    }
+    select.onchange = () => { state.coverChoice = select.value; };
+
+    ui.albumImageList.textContent = "";
+    if (!state.albumFiles.length) return;
+    for (const file of state.albumFiles) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      const img = document.createElement("img");
+      img.src = file.url;
+      img.alt = file.name;
+      const foot = document.createElement("div");
+      foot.className = "tile-foot";
+      const name = document.createElement("span");
+      name.className = "tile-name";
+      name.textContent = (file.existing ? "已有 · " : "新增 · ") + file.name;
+      name.title = file.name;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-danger btn-sm";
+      btn.textContent = "移除";
+      btn.addEventListener("click", () => {
+        if (file.existing) {
+          state.albumDeleted.push({ path: file.path, sha: file.sha });
+        } else if (file.url) {
+          URL.revokeObjectURL(file.url);
+        }
+        state.albumFiles = state.albumFiles.filter((f) => f !== file);
+        if (state.coverChoice === file.name) state.coverChoice = "auto";
+        renderAlbumFiles();
+      });
+      foot.append(name, btn);
+      tile.append(img, foot);
+      ui.albumImageList.append(tile);
+    }
+  }
+
+  function openAlbumForm(album) {
+    state.editingAlbumId = album ? album.id : null;
+    state.albumDeleted = [];
+    ui.albumFormTitle.textContent = album ? "编辑相册" : "新建相册";
+    ui.albumId.value = album ? album.id : "";
+    ui.albumId.disabled = !!album;
+    ui.albumName.value = album ? album.name || "" : "";
+    ui.albumDesc.value = album ? album.description || "" : "";
+    ui.albumDate.value = album ? album.date || "" : formatDateTimeInput(new Date()).slice(0, 10);
+    ui.albumLocation.value = album ? album.location || "" : "";
+    ui.albumTags.value = album && Array.isArray(album.tags) ? album.tags.join(", ") : "";
+    ui.albumPassword.value = album ? album.password || "" : "";
+    ui.albumPasswordHint.value = album ? album.passwordHint || "" : "";
+    ui.albumFileInput.value = "";
+
+    if (album) {
+      const imgs = albumImageEntries(album.id);
+      state.albumFiles = imgs.map((img) => ({
+        name: img.name,
+        existing: true,
+        path: img.path,
+        sha: img.sha,
+        url: rawUrl(img.path),
+      }));
+      let cover = "auto";
+      if (album.cover) {
+        const prefix = "/gallery/" + album.id + "/";
+        if (String(album.cover).startsWith(prefix)) {
+          const name = String(album.cover).slice(prefix.length);
+          if (imgs.some((img) => img.name === name)) cover = name;
+        }
+      }
+      state.coverChoice = cover;
+    } else {
+      state.albumFiles = [];
+      state.coverChoice = "auto";
+    }
+    renderAlbumFiles();
+    ui.albumFormCard.hidden = false;
+    ui.albumFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeAlbumForm() {
+    for (const file of state.albumFiles) {
+      if (!file.existing && file.url) URL.revokeObjectURL(file.url);
+    }
+    state.editingAlbumId = null;
+    state.albumFiles = [];
+    state.albumDeleted = [];
+    state.coverChoice = "auto";
+    ui.albumFormCard.hidden = true;
+  }
+
+  function addAlbumFiles(fileList) {
+    const albumIdRaw = ui.albumId.value.trim().toLowerCase();
+    const usedNames = new Set(state.albumFiles.map((f) => f.name));
+    if (albumIdRaw) {
+      const prefix = "public/gallery/" + albumIdRaw + "/";
+      for (const path of state.tree.keys()) {
+        if (path.startsWith(prefix)) usedNames.add(path.slice(prefix.length));
+      }
+    }
+    for (const file of fileList) {
+      const ext = imageExt(file);
+      if (!ext) {
+        toast("跳过不支持的图片格式：" + file.name, "error");
+        continue;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        toast("跳过超过 15MB 的图片：" + file.name, "error");
+        continue;
+      }
+      const base = safeBaseName(file.name);
+      let name = base + "." + ext;
+      let n = 2;
+      while (usedNames.has(name)) name = base + "-" + n++ + "." + ext;
+      usedNames.add(name);
+      state.albumFiles.push({
+        name,
+        existing: false,
+        file,
+        url: URL.createObjectURL(file),
+      });
+    }
+    renderAlbumFiles();
+  }
+
+  async function saveAlbum() {
+    const id = ui.albumId.value.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) {
+      throw new Error("相册 ID 只能包含小写字母、数字、连字符和下划线，且以字母或数字开头。");
+    }
+    const name = ui.albumName.value.trim();
+    if (!name) throw new Error("请填写相册名称。");
+    if (!state.editingAlbumId) {
+      if (state.gallery.albums.some((a) => a.id === id)) throw new Error("已存在相同 ID 的相册，请换一个 ID。");
+      if ([...state.tree.keys()].some((p) => p.startsWith("public/gallery/" + id + "/"))) {
+        throw new Error("public/gallery 下已存在同名目录，请换一个相册 ID。");
+      }
+    }
+
+    const changes = [];
+    const prefix = "public/gallery/" + id + "/";
+    const usedNames = new Set();
+    for (const path of state.tree.keys()) {
+      if (path.startsWith(prefix)) usedNames.add(path.slice(prefix.length));
+    }
+    const nameMap = new Map();
+    for (const file of state.albumFiles) {
+      if (file.existing) continue;
+      const dot = file.name.lastIndexOf(".");
+      const base = file.name.slice(0, dot);
+      const ext = file.name.slice(dot + 1);
+      let finalName = file.name;
+      let n = 2;
+      while (usedNames.has(finalName)) finalName = base + "-" + n++ + "." + ext;
+      usedNames.add(finalName);
+      nameMap.set(file.name, finalName);
+      const buffer = await file.file.arrayBuffer();
+      changes.push({
+        path: prefix + finalName,
+        contentBase64: bytesToBase64(new Uint8Array(buffer)),
+      });
+    }
+
+    for (const del of state.albumDeleted) {
+      changes.push({ path: del.path, contentBase64: null });
+    }
+
+    let coverName = state.coverChoice;
+    if (coverName !== "auto") {
+      if (nameMap.has(coverName)) coverName = nameMap.get(coverName);
+      const exists = state.albumFiles.some((f) => {
+        if (f.existing) return f.name === coverName;
+        return nameMap.get(f.name) === coverName;
+      });
+      if (!exists) coverName = "auto";
+    }
+
+    const tags = ui.albumTags.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+    const album = { id, name };
+    const description = ui.albumDesc.value.trim();
+    const date = ui.albumDate.value.trim();
+    const location = ui.albumLocation.value.trim();
+    const password = ui.albumPassword.value;
+    const passwordHint = ui.albumPasswordHint.value.trim();
+    if (description) album.description = description;
+    if (date) album.date = date;
+    if (location) album.location = location;
+    if (tags.length) album.tags = tags;
+    if (coverName !== "auto") album.cover = "/gallery/" + id + "/" + coverName;
+    if (password) album.password = password;
+    if (passwordHint) album.passwordHint = passwordHint;
+
+    const isEdit = !!state.editingAlbumId;
+    let albums = state.gallery.albums.slice();
+    if (isEdit) {
+      albums = albums.map((a) => (a.id === state.editingAlbumId ? album : a));
+    } else {
+      albums.unshift(album);
+    }
+    const jsonText = JSON.stringify({ albums }, null, 2) + "\n";
+    changes.unshift({
+      path: "src/data/gallery.json",
+      contentBase64: utf8ToBase64(jsonText),
+    });
+
+    const message = isEdit ? "chore(gallery): 更新相册 " + id : "feat(gallery): 新增相册 " + id;
+    const sha = await commitChanges(message, changes);
+    closeAlbumForm();
+    await afterCommit(sha, message);
+  }
+
+  async function deleteAlbum(album) {
+    const count = albumImageEntries(album.id).length;
+    if (!window.confirm("确定删除相册「" + album.name + "」吗？\n将同时删除相册配置和目录下的 " + count + " 张本地图片。")) return;
+    const prefix = "public/gallery/" + album.id + "/";
+    const changes = [];
+    const albums = state.gallery.albums.filter((a) => a.id !== album.id);
+    changes.push({
+      path: "src/data/gallery.json",
+      contentBase64: utf8ToBase64(JSON.stringify({ albums }, null, 2) + "\n"),
+    });
+    for (const path of state.tree.keys()) {
+      if (path.startsWith(prefix)) changes.push({ path, contentBase64: null });
+    }
+    const message = "chore(gallery): 删除相册 " + album.id;
+    const sha = await commitChanges(message, changes);
+    await afterCommit(sha, message);
+  }
+
+  function renderAlbums() {
+    ui.albumList.textContent = "";
+    if (!state.gallery.albums.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "相册还是空的，点击右上角「新建相册」上传第一组照片吧。";
+      ui.albumList.append(empty);
+      return;
+    }
+    for (const album of state.gallery.albums) {
+      const card = document.createElement("div");
+      card.className = "album-card";
+
+      const cover = albumCoverEntry(album);
+      if (cover) {
+        const img = document.createElement("img");
+        img.className = "album-cover";
+        img.loading = "lazy";
+        img.src = rawUrl(cover.path);
+        img.alt = album.name;
+        card.append(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "album-cover-empty";
+        ph.textContent = "暂无图片";
+        card.append(ph);
+      }
+
+      const body = document.createElement("div");
+      body.className = "album-body";
+      const titleRow = document.createElement("div");
+      titleRow.className = "album-title-row";
+      const title = document.createElement("div");
+      title.className = "album-title";
+      title.textContent = album.name;
+      titleRow.append(title);
+      const badges = document.createElement("div");
+      badges.className = "tags";
+      if (album.password) {
+        const enc = document.createElement("span");
+        enc.className = "badge warn";
+        enc.textContent = "加密";
+        badges.append(enc);
+      }
+      titleRow.append(badges);
+      body.append(titleRow);
+
+      const meta = document.createElement("div");
+      meta.className = "album-meta";
+      if (album.date) {
+        const span = document.createElement("span");
+        span.textContent = album.date;
+        meta.append(span);
+      }
+      if (album.location) {
+        const span = document.createElement("span");
+        span.textContent = "📍 " + album.location;
+        meta.append(span);
+      }
+      const countSpan = document.createElement("span");
+      const photos = albumImageEntries(album.id).length;
+      countSpan.textContent = photos + " 张照片";
+      meta.append(countSpan);
+      const idSpan = document.createElement("span");
+      idSpan.textContent = "/gallery/" + album.id + "/";
+      meta.append(idSpan);
+      body.append(meta);
+
+      if (album.description) {
+        const desc = document.createElement("div");
+        desc.className = "album-desc";
+        desc.textContent = album.description;
+        body.append(desc);
+      }
+      if (Array.isArray(album.tags) && album.tags.length) {
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        for (const t of album.tags) {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = t;
+          tags.append(span);
+        }
+        body.append(tags);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      const viewLink = document.createElement("a");
+      viewLink.className = "btn btn-sm btn-ghost";
+      viewLink.href = "/gallery/" + encodeURIComponent(album.id) + "/";
+      viewLink.target = "_blank";
+      viewLink.rel = "noopener";
+      viewLink.textContent = "查看";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => openAlbumForm(album));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => {
+        withBusy(delBtn, async () => {
+          try { await deleteAlbum(album); } catch (err) { toast(friendlyError(err), "error", 6500); }
+        });
+      });
+      actions.append(viewLink, editBtn, delBtn);
+      body.append(actions);
+      card.append(body);
+      ui.albumList.append(card);
+    }
+  }
+
+  // ---------- 连接与事件 ----------
+  function setConnected(user, repo) {
+    state.user = user;
+    ui.connInfo.textContent =
+      (user && user.login ? "@" + user.login : "") + " · " + OWNER + "/" + REPO + " (" + state.branch + ")";
+    ui.loginSection.hidden = true;
+    ui.appSection.hidden = false;
+    if (repo && repo.permissions && repo.permissions.push === false) {
+      toast("警告：当前 Token 可能没有 Contents 写入权限，保存时可能失败。", "error", 6500);
+    }
+  }
+
+  async function connect(rawToken, remember) {
+    const token = String(rawToken || "").trim();
+    if (!token) throw new Error("请输入 GitHub Token。");
+    state.token = token;
+    const user = await api("/user");
+    const repo = await api("/repos/" + OWNER + "/" + REPO);
+    state.branch = repo.default_branch || "master";
+    if (remember) {
+      localStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.removeItem(TOKEN_KEY);
+    } else {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      localStorage.removeItem(TOKEN_KEY);
+    }
+    setConnected(user, repo);
+    await refreshAll();
+    toast("连接成功，内容已加载。", "success");
+  }
+
+  function logout() {
+    state.token = "";
+    state.user = null;
+    state.headSha = "";
+    state.tree = new Map();
+    state.dynamics = [];
+    state.gallery = { albums: [] };
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    closeDynamicForm();
+    closeAlbumForm();
+    ui.appSection.hidden = true;
+    ui.loginSection.hidden = false;
+    ui.tokenInput.value = "";
+    ui.lastCommit.hidden = true;
+    showLoginError("");
+  }
+
+  ui.connectBtn.addEventListener("click", () => {
+    withBusy(ui.connectBtn, async () => {
+      showLoginError("");
+      try {
+        await connect(ui.tokenInput.value, ui.rememberToken.checked);
+      } catch (err) {
+        showLoginError(friendlyError(err));
+        state.token = "";
+      }
+    });
+  });
+  ui.tokenInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") ui.connectBtn.click();
+  });
+
+  ui.refreshBtn.addEventListener("click", () => {
+    withBusy(ui.refreshBtn, async () => {
+      try {
+        await refreshAll();
+        toast("已刷新最新内容。", "success");
+      } catch (err) {
+        toast(friendlyError(err), "error", 6500);
+      }
+    });
+  });
+
+  ui.logoutBtn.addEventListener("click", logout);
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.setAttribute("aria-selected", String(b === btn));
+      });
+      $("#tab-dynamic").hidden = tab !== "dynamic";
+      $("#tab-gallery").hidden = tab !== "gallery";
+    });
+  });
+
+  ui.newDynamicBtn.addEventListener("click", () => openDynamicForm(null));
+  ui.cancelDynamicBtn.addEventListener("click", closeDynamicForm);
+  ui.dynFileInput.addEventListener("change", () => {
+    for (const file of Array.from(ui.dynFileInput.files || [])) {
+      const ext = imageExt(file);
+      if (!ext) {
+        toast("跳过不支持的图片格式：" + file.name, "error");
+        continue;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        toast("跳过超过 15MB 的图片：" + file.name, "error");
+        continue;
+      }
+      state.dynamicImages.push({ file, url: URL.createObjectURL(file) });
+    }
+    ui.dynFileInput.value = "";
+    renderDynamicImages();
+  });
+  ui.saveDynamicBtn.addEventListener("click", () => {
+    withBusy(ui.saveDynamicBtn, async () => {
+      try {
+        await saveDynamic();
+      } catch (err) {
+        toast(friendlyError(err), "error", 6500);
+      }
+    });
+  });
+
+  ui.newAlbumBtn.addEventListener("click", () => openAlbumForm(null));
+  ui.cancelAlbumBtn.addEventListener("click", closeAlbumForm);
+  ui.albumFileInput.addEventListener("change", () => {
+    addAlbumFiles(Array.from(ui.albumFileInput.files || []));
+    ui.albumFileInput.value = "";
+  });
+  ui.saveAlbumBtn.addEventListener("click", () => {
+    withBusy(ui.saveAlbumBtn, async () => {
+      try {
+        await saveAlbum();
+      } catch (err) {
+        toast(friendlyError(err), "error", 6500);
+      }
+    });
+  });
+
+  // 自动恢复已保存的 Token
+  (async () => {
+    const saved = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+    if (!saved) return;
+    ui.tokenInput.value = saved;
+    ui.rememberToken.checked = localStorage.getItem(TOKEN_KEY) === saved;
+    try {
+      await connect(saved, ui.rememberToken.checked);
+    } catch (err) {
+      state.token = "";
+      showLoginError(friendlyError(err));
+      ui.appSection.hidden = true;
+      ui.loginSection.hidden = false;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
