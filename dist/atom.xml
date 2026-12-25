@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://cyun0221.github.io/</id>
+  <title type="text">Cyun</title>
+  <subtitle type="text">个人主页</subtitle>
+  <updated>2026-12-21T00:00:00.000Z</updated>
+  <author><name>Cyun</name></author>
+  <link rel="alternate" href="https://cyun0221.github.io/"/>
+  <link rel="self" href="https://cyun0221.github.io/atom.xml"/>
+  <generator uri="https://github.com/CuteLeaf/Firefly">Firefly v6.17.0</generator>
+    <entry>
+      <id>https://cyun0221.github.io/posts/lito/</id>
+      <title type="text">Lito：用 ArkUI + ArkWeb 写一个玻璃极简的鸿蒙浏览器壳</title>
+      <published>2026-12-21T00:00:00.000Z</published>
+      <updated>2026-12-21T00:00:00.000Z</updated>
+      <author><name>Cyun</name></author>
+      <link rel="alternate" href="https://cyun0221.github.io/posts/lito/"/>
+      <summary type="text">一块会呼吸的玻璃，和藏起来的手势。记录我用 ArkUI + ArkWeb 从零手写的 HarmonyOS 7 浏览器壳 Lito 的设计、功能与实现要点。</summary>
+      <content type="html"><![CDATA[<blockquote><p>一块会呼吸的玻璃，和藏起来的手势。</p></blockquote>
+<p>Lito 是我用 <strong>ArkUI + ArkWeb</strong> 从零手写的一个 <strong>HarmonyOS 7（纯血鸿蒙）</strong> 手机浏览器壳。它的目标很简单：把地址栏、快捷入口、标签管理和设置统统收进毛玻璃与手势里，让首页安静到只剩壁纸、一个英文字标和一条搜索框。</p>
+<ul>
+<li>目标系统：HarmonyOS 7 / API 21 起</li>
+<li>构建环境：DevEco Studio 6.0.1</li>
+<li>应用名：<strong>Lito</strong>（包名 <code>com.cyun.fuguang</code> 是早期版本遗留，为了保留已安装应用的签名与本地数据而沿用）</li>
+<li>已开源：MIT License</li>
+</ul>
+<p></p><figure><img src="/images/posts/lito/device-page.jpeg" alt="Lito 真机运行截图：个人主页与悬浮玻璃底栏" /><figcaption>Lito 真机运行截图：个人主页与悬浮玻璃底栏</figcaption></figure><p></p>
+<p><em>真机实拍：网页模式下贴底的悬浮玻璃底栏，不挡网页滑动</em></p>
+<section><h2>为什么要做这个<a href="#为什么要做这个"><span>#</span></a></h2><p>系统浏览器已经够用了，但我想要一个「没有存在感」的浏览器：打开时不推信息流、不堆快捷导航、不催你登录；需要什么，手势一划就出来。于是有了 Lito——界面只用壁纸和玻璃，所有入口都藏起来。</p></section>
+<section><h2>静默首页：屏幕上只留三样东西<a href="#静默首页屏幕上只留三样东西"><span>#</span></a></h2><p>首页只有：极光壁纸 + 纯英文 <code>LITO / ● browser</code> 字标 + 一个毛玻璃搜索胶囊。没有时钟、没有快捷方式、没有最近列表、没有常驻底栏，<strong>搜索框下方也没有任何提示文字</strong>。</p><p></p><figure><img src="/images/posts/lito/home.png" alt="静默首页" /><figcaption>静默首页</figcaption></figure><p></p><p></p><figure><img src="/images/posts/lito/home-dark.png" alt="深色主题首页" /><figcaption>深色主题首页</figcaption></figure><p></p><p>所有入口都靠空白处的手势唤起：</p>
+
+<table><thead><tr><th>手势</th><th>动作</th></tr></thead><tbody><tr><td>点搜索框</td><td>打开顶部搜索面板</td></tr><tr><td>空白处<strong>向下滑</strong>（约 52vp）</td><td>呼出顶部搜索面板，直接打字</td></tr><tr><td>空白处<strong>向上滑</strong>（约 52vp）</td><td>从底部升起「常去」快捷方式面板</td></tr><tr><td><strong>长按空白</strong>（约 0.45s）</td><td>打开「更多」：历史记录 / 标签页 / 常去管理 / 外观与设置</td></tr><tr><td><strong>双击空白</strong></td><td>打开标签页总览</td></tr><tr><td>空白处<strong>左右滑</strong>（约 ±56vp）</td><td>切换上一个 / 下一个标签页（至少 2 个标签时生效）</td></tr></tbody></table><p>几个细节：</p><ul>
+<li><strong>搜索面板</strong>弹出时，首页的字标与搜索框整块隐藏，只留壁纸，避免出现上下两个搜索框。</li>
+<li><strong>输入为空时</strong>只显示输入行和取消，什么都不展示；开始打字才展开「搜索 xxx / 直接访问 / 匹配的历史记录」，清空立刻收回。</li>
+<li>字标用 Playfair Display 配 Noto Sans SC 导出成透明 PNG，运行时只靠图片和 ArkUI 单独绘制的小光点，不依赖手机字体。</li>
+</ul><p></p><figure><img src="/images/posts/lito/omnibox-empty.png" alt="空输入搜索面板" /><figcaption>空输入搜索面板</figcaption></figure><p></p><p></p><figure><img src="/images/posts/lito/quick.png" alt="上滑呼出的「常去」快捷方式面板" /><figcaption>上滑呼出的「常去」快捷方式面板</figcaption></figure><p></p><p></p><figure><img src="/images/posts/lito/more.png" alt="长按空白呼出的「更多」" /><figcaption>长按空白呼出的「更多」</figcaption></figure><p></p></section>
+<section><h2>网页模式与隐藏式标签扇<a href="#网页模式与隐藏式标签扇"><span>#</span></a></h2><p>进入网页后，底部会出现一条 58vp 高的<strong>紧凑悬浮玻璃底栏</strong>：后退 / 前进 / 地址胶囊（带加载进度环）/ 标签数 / 菜单。它绝对定位贴底，只占自身区域，不挡网页滑动。</p><p></p><figure><img src="/images/posts/lito/page.png" alt="网页模式底栏" /><figcaption>网页模式底栏</figcaption></figure><p></p><p>真正好玩的是<strong>隐藏式标签扇</strong>：</p><ul>
+<li>只在网页模式且标签页 ≥ 2 时可用；平时屏幕上没有任何把手，只在握持手一侧边缘、底栏上方留一块 64 × 104vp 的透明热区。</li>
+<li><strong>按住约 0.8 秒</strong>：先淡入半圆玻璃轮廓、强调色进度弧和「按住中」提示，走满后朝屏幕内侧扇形展开；短按提前松手不会触发任何动作。</li>
+<li>扇面沿弧线排开最近使用的 <strong>4 个其它标签</strong>，滑到哪个标签球就切换哪个；滑到或点「全部 · n」进入标签页总览。</li>
+<li><strong>智感握姿</strong>：通过 <code>@kit.MultimodalAwarenessKit</code> 的 <code>motion.on('holdingHandChanged')</code> 识别握持手——左手放左侧、右手放右侧，双手 / 未握持 / 未知一律放右侧，250ms 防抖后换边。只在 App 前台订阅，退到后台自动退订。</li>
+<li>首次满足条件时，在握持侧边缘显示一次约 3 秒的提示；设置里也可以手动固定左 / 右侧。</li>
+</ul><p></p><figure><img src="/images/posts/lito/fan-open.png" alt="隐藏式标签扇展开" /><figcaption>隐藏式标签扇展开</figcaption></figure><p></p><p></p><figure><img src="/images/posts/lito/tabs.png" alt="标签页总览：双列毛玻璃卡片" /><figcaption>标签页总览：双列毛玻璃卡片</figcaption></figure><p></p></section>
+<section><h2>浏览器能力<a href="#浏览器能力"><span>#</span></a></h2><p>别看外壳极简，该有的能力都在：</p><ul>
+<li><strong>地址栏智能识别</strong>：网址直接访问，普通文字走搜索引擎（必应 / 百度 / 谷歌 / DuckDuckGo 可切换，默认必应）。</li>
+<li><strong>多标签页</strong>：最多 8 个，每个访问过网页的标签保留独立 ArkWeb <code>Web</code> 实例，来回切换不丢页面状态。</li>
+<li><strong>导航与返回键</strong>：后退 / 前进 / 刷新 / 回主页；系统返回键按「先关面板 → 再网页后退 → 没得退就回主页」的顺序处理。</li>
+<li><strong>外部跳转</strong>：<code>target=_blank</code> / <code>window.open</code> 自动开新标签；<code>tel:</code> / <code>mailto:</code> 等深链交给系统，下载交给系统浏览器，文件选择调用系统相册。</li>
+<li><strong>自绘错误页</strong>：断网、域名解析失败、连接被拒、超时、证书问题等都有对应文案，可重试或回主页。</li>
+</ul></section>
+<section><h2>外观与设置<a href="#外观与设置"><span>#</span></a></h2><ul>
+<li>主题：跟随系统 / 浅色 / 深色</li>
+<li>6 种强调色：虹蓝、松石、琥珀、莓果、紫藤、墨蓝</li>
+<li>4 套主页背景：晨雾、潮汐、晚霞、月白（各含浅色 / 深色版本）</li>
+<li>玻璃强度：通透 / 标准 / 浓郁，以及毛玻璃模糊总开关</li>
+<li>悬浮栏圆角：18–32vp 实时滑块</li>
+<li>「融合网页色彩」：从 favicon 提取主色，用于标签卡片渐变和底栏描边</li>
+<li>标签扇触发位置、搜索引擎、手势说明卡片、恢复默认外观</li>
+<li>所有改动即时生效，保存在本地 <code>preferences</code></li>
+</ul><p></p><figure><img src="/images/posts/lito/settings.png" alt="外观与设置" /><figcaption>外观与设置</figcaption></figure><p></p></section>
+<section><h2>实现小记<a href="#实现小记"><span>#</span></a></h2><ul>
+<li><strong>设计变量集中管理</strong>：所有组件只读 <code>model/Tokens.ets</code>，<code>buildTokens()</code> 根据主题、强调色、壁纸、模糊档位、圆角和网页取色生成整套颜色，改风格优先动这里。</li>
+<li><strong>首页手势绑定</strong>：手势直接内联在 <code>HomeView</code> 根 <code>Stack</code> 的 <code>.gesture(...)</code> 上。最初用整屏透明子组件挂手势，真机上完全无响应；改到根 Stack 后搜索框仍走自己的 <code>onClick</code>，其余空白区域冒泡到根 Stack。</li>
+<li><strong>隐藏式标签扇</strong>：根 <code>Stack</code> 设 <code>HitTestMode.None</code>，只有透明热区、扇面和遮罩接收触摸，平时不挡网页；按住进度由 <code>setInterval</code> 驱动，满 800ms 展开，展开后按 <code>windowX / windowY</code> 计算拖选命中。</li>
+<li><strong>多标签 Web 保留</strong>：每个标签保留独立的 <code>Web</code> 组件与 <code>WebviewController</code>，切换只改 <code>visibility</code>；非当前标签额外设 <code>HitTestMode.None</code> 和负 <code>zIndex</code>，避免抢触摸或网页无法滚动。</li>
+<li><strong>状态栏避让</strong>：全屏布局 + 透明系统栏，通过 <code>getWindowAvoidArea()</code> 读取状态栏 / 挖孔 / 导航条高度，状态栏背后只露壁纸或 App 底色。</li>
+<li><strong>融合网页色彩</strong>：<code>onFaviconReceived</code> 后用 <code>effectKit.createColorPicker</code> 取主色，灰色图标回退到 6 套域名散列备用色。</li>
+<li><strong>图标</strong>：<code>Icons.ets</code> 全部是 24×24 用户坐标的 <code>Path</code> 手绘，运行时按 vp→px 缩放路径和线宽。</li>
+</ul></section>
+<section><h2>权限与隐私<a href="#权限与隐私"><span>#</span></a></h2><ul>
+<li>只保留两个权限：<code>ohos.permission.INTERNET</code>（加载网页）和 <code>ohos.permission.DETECT_GESTURE</code>（识别握持手，让标签扇热区自动出现在握持侧）。</li>
+<li>动作识别权限只在「跟随握持手 + 网页模式 + 标签 ≥ 2」第一次满足时申请；拒绝或设备不支持时自动回退右侧，不反复弹窗。</li>
+<li>握持状态只在设备本机处理，只在 App 前台订阅，不上传、不持久化原始传感器数据。</li>
+<li>没有账号、没有统计 SDK、没有广告、没有云同步；历史、常去与设置全部保存在本机 <code>preferences</code>。</li>
+<li>仓库里的 <code>build-profile.json5</code> 不包含签名证书、密码或个人路径。</li>
+</ul></section>
+<section><h2>构建与运行<a href="#构建与运行"><span>#</span></a></h2><p>需要 <strong>DevEco Studio 6.0.1</strong> 与 HarmonyOS SDK API 21。</p><p>用 DevEco Studio 打开工程，在 <code>File &gt; Project Structure &gt; Signing Configs</code> 勾选 <strong>Automatically generate signature</strong> 并登录华为账号，连上设备点 Run 即可。</p><p>也可以命令行一键构建、安装、启动（使用 DevEco 自带 JDK 21 / hvigor / hdc）：</p><div><figure><figcaption><span></span><span>Terminal window</span></figcaption><pre><code><div><div><div>1</div></div><div><span><span>powershell </span><span>-</span><span>ExecutionPolicy Bypass </span><span>-</span><span>File .\tools\deploy.ps1</span></span></div></div></code></pre><div><div></div><div></div></div></figure></div><blockquote><p>签名必须用 DevEco 自带的 JDK 21，系统里旧的 Java 8 会报 <code>Init keystore failed: parseAlgParameters failed</code>。</p></blockquote><p>仓库里还带了一个纯静态的可交互预览 <code>preview/index.html</code>（单文件 + 两张字标 PNG），不用装手机也能在浏览器里体验首页手势、空搜索面板和标签扇；也有一份线上预览，地址见仓库 README。</p></section>
+<section><h2>目前没做的<a href="#目前没做的"><span>#</span></a></h2><ul>
+<li>手势映射目前是硬编码的，还没有设置界面</li>
+<li>常去只支持添加 + 长按移除，拖动排序、改名、编辑态新增还没做</li>
+<li>无痕模式、书签、广告拦截、密码填充、扩展、云同步均未实现</li>
+<li>下载链接交给系统浏览器处理</li>
+<li>按手机竖屏设计，平板 / 折叠屏还没做宽屏适配</li>
+</ul></section>
+<section><h2>最后<a href="#最后"><span>#</span></a></h2><p>Lito 是一个很小的项目，但从设计变量、手势、标签扇到握持识别，每一处都是手写出来的。它不试图取代谁，只是我想在鸿蒙上有一个安静、顺手、完全属于自己审美的浏览器。</p><p>项目以 MIT License 开源，欢迎交流。</p></section>]]></content>
+    </entry>
+</feed>

@@ -1,0 +1,14 @@
+﻿# Cyun
+> Cyun 的个人主页，记录技术、生活与思考。
+
+## Key Pages
+- [主页](https://cyun0221.github.io/)
+- [归档](https://cyun0221.github.io/archive/)
+- [关于我](https://cyun0221.github.io/about/)
+- [友链](https://cyun0221.github.io/friends/): 这里是我的朋友们，欢迎互相访问交流
+- [动态](https://cyun0221.github.io/dynamic/): 随手记下此刻的想法与日常。
+- [项目](https://cyun0221.github.io/projects/): 这里展示我开发过的项目
+- [相册](https://cyun0221.github.io/gallery/): 记录生活中的美好瞬间
+
+## Recent Posts
+- [Lito：用 ArkUI + ArkWeb 写一个玻璃极简的鸿蒙浏览器壳](https://cyun0221.github.io/posts/lito/): 一块会呼吸的玻璃，和藏起来的手势。记录我用 ArkUI + ArkWeb 从零手写的 HarmonyOS 7 浏览器壳 Lito 的设计、功能与实现要点。

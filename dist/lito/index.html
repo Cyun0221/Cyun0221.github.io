@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lito · 玻璃极简的鸿蒙浏览器壳</title>
+  <meta name="description" content="Lito 是一个用 ArkUI + ArkWeb 从零手写的 HarmonyOS 7 玻璃极简浏览器壳：静默首页、隐藏式标签扇与本地优先的隐私默认。">
+  <meta name="theme-color" content="#f4f7fd">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var themeParam=new URLSearchParams(location.search).get("theme");(themeParam==="dark"||themeParam!=="light"&&localStorage.getItem("lito-theme")==="dark")&&(document.documentElement.dataset.theme="dark")}catch(e){}
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lito · 玻璃极简的鸿蒙浏览器壳">
+  <meta property="og:description" content="一块会呼吸的玻璃，和藏起来的手势。">
+  <meta property="og:url" content="https://cyun0221.github.io/lito/">
+  <meta property="og:image" content="https://cyun0221.github.io/images/posts/lito/home.png">
+  <link rel="icon" type="image/png" href="/lito/assets/icon.png">
+  <link rel="stylesheet" href="/lito/assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/lito/" aria-label="Lito">
+        <img src="/lito/assets/wordmark-light.png" data-theme-light="/lito/assets/wordmark-light.png" data-theme-dark="/lito/assets/wordmark-dark.png" alt="Lito" width="133" height="57">
+        <span class="brand-sub">HarmonyOS browser shell</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#philosophy" data-i18n="nav.philosophy">理念</a>
+        <a href="#features" data-i18n="nav.features">特性</a>
+        <a href="#screenshots" data-i18n="nav.screenshots">界面</a>
+        <a href="#get" data-i18n="nav.get">获取</a>
+        <a href="https://github.com/Cyun0221/Lito" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到深色主题" aria-pressed="false" title="深色主题">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch to English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">HarmonyOS 7 · ArkUI + ArkWeb · MIT</p>
+          <h1 data-i18n="hero.h1">一块会呼吸的玻璃，<br><em>和藏起来的手势。</em></h1>
+          <p class="lead" data-i18n="hero.lead">Lito 是一个用 ArkUI + ArkWeb 从零手写的 HarmonyOS 7 手机浏览器壳：把地址栏、快捷入口、标签管理与设置都收进毛玻璃和手势里，让首页安静到只剩壁纸、一个英文字标和一条搜索框。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="/lito/preview/" data-i18n="hero.ctaPreview">打开可交互预览</a>
+            <a class="btn btn-ghost" href="https://github.com/Cyun0221/Lito" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaGithub">GitHub 源码</a>
+            <a class="btn btn-ghost" href="/lito/privacy/" data-i18n="hero.ctaPrivacy">隐私政策</a>
+          </div>
+          <ul class="meta-chips">
+            <li data-i18n="hero.chip1">HarmonyOS 7 · API 21+</li>
+            <li data-i18n="hero.chip2">本地优先 · 无账号 · 无广告</li>
+            <li data-i18n="hero.chip3">4 套壁纸 · 6 种强调色</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <span class="float-chip one" data-i18n="hero.float1">按住 0.8 秒 · 标签扇</span>
+          <span class="float-chip two" data-i18n="hero.float2">如无必要，勿增实体</span>
+          <div class="phone">
+            <img src="/images/posts/lito/home.png" data-theme-light="/images/posts/lito/home.png" data-theme-dark="/images/posts/lito/home-dark.png" width="780" height="1688" alt="Lito 静默首页界面预览" data-i18n-attr="alt:hero.phoneAlt" fetchpriority="high">
+            <span class="phone-caption" data-i18n="hero.phoneCaption">静默首页 · 只有壁纸、字标和搜索框</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="philosophy">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Design philosophy</p>
+          <h2 data-i18n="phil.h2">如无必要，勿增实体。</h2>
+          <p data-i18n="phil.p">Lito 用这条原则约束每一个界面元素、手势、权限与依赖。</p>
+        </div>
+
+        <div class="pillars">
+          <article class="glass pillar">
+            <span class="pillar-num">01</span>
+            <h3 data-i18n="pillar1.title">界面</h3>
+            <p data-i18n="pillar1.body">默认只保留壁纸、字标和一个搜索框；其余入口藏在手势与覆盖层里，不增加常驻按钮、提示文字或装饰。</p>
+          </article>
+          <article class="glass pillar">
+            <span class="pillar-num">02</span>
+            <h3 data-i18n="pillar2.title">功能</h3>
+            <p data-i18n="pillar2.body">没有账号、云同步、统计与广告；不增加没有明确场景的开关和设置项，新增前先问「删掉会损失什么」。</p>
+          </article>
+          <article class="glass pillar">
+            <span class="pillar-num">03</span>
+            <h3 data-i18n="pillar3.title">实现</h3>
+            <p data-i18n="pillar3.body">优先复用 ArkUI + ArkWeb 现有能力与已有模型 / 组件，不引入不必要的第三方依赖、抽象层或状态；能删的代码优先删掉。</p>
+          </article>
+          <article class="glass pillar">
+            <span class="pillar-num">04</span>
+            <h3 data-i18n="pillar4.title">不可省略的底线</h3>
+            <p data-i18n="pillar4.body">安全防护、隐私默认、无障碍可用性、数据兼容与必要的错误处理不因极简而妥协。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Features</p>
+          <h2 data-i18n="feat.h2">藏起来的，才是重点。</h2>
+          <p data-i18n="feat.p">没有常驻入口的首页，反而把每一次操作变成一个小小的发现。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </div>
+            <h3 data-i18n="f1.title">静默首页</h3>
+            <p data-i18n="f1.body">屏幕上只有极光壁纸、LITO 字标和一个毛玻璃搜索胶囊，搜索框下方没有任何提示文字。所有入口都靠空白处手势唤起。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f1.c1">下滑搜索</span>
+              <span class="chip" data-i18n="f1.c2">上滑常去</span>
+              <span class="chip" data-i18n="f1.c3">长按更多</span>
+              <span class="chip" data-i18n="f1.c4">双击标签页</span>
+              <span class="chip" data-i18n="f1.c5">左右滑切标签</span>
+            </div>
+          </article>
+
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 12 4 7"/><path d="M12 12 4 17"/><path d="M12 12 20 7"/><path d="M12 12 20 17"/></svg>
+            </div>
+            <h3 data-i18n="f2.title">隐藏式标签扇</h3>
+            <p data-i18n="f2.body">网页模式且标签 ≥ 2 时，在握持侧边缘按住约 0.8 秒，扇面沿弧线展开最近使用的 4 个其它标签，滑到标签松手即可切换；首次进入条件会出现一次提示。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f2.c1">按住 0.8 秒展开</span>
+              <span class="chip" data-i18n="f2.c2">短按松手不触发</span>
+              <span class="chip" data-i18n="f2.c3">智感握姿 · 250ms 防抖</span>
+            </div>
+          </article>
+
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="13" height="12" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>
+            </div>
+            <h3 data-i18n="f3.title">多标签 ArkWeb</h3>
+            <p data-i18n="f3.body">最多 8 个标签，每个访问过网页的标签保留独立 Web 实例，来回切换不丢页面状态；系统返回键按「关面板 → 网页后退 → 回主页」工作。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f3.c1">最多 8 个标签</span>
+              <span class="chip" data-i18n="f3.c2">新窗口链接自动开新标签</span>
+            </div>
+          </article>
+
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.4 3.1 7.5 7.5 9 4.4-1.5 7.5-4.6 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3 data-i18n="f4.title">隐私与安全默认</h3>
+            <p data-i18n="f4.body">默认拒绝网页摄像头、麦克风与定位请求；HTTPS 证书错误会先警告并停止加载，只有你明确选择继续访问才会放行；外部 scheme 仅放行 tel / mailto / sms；历史、常去与设置只保存在本机。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f4.c1">无账号 · 无统计 · 无上传</span>
+              <span class="chip" data-i18n="f4.c2">SSL 错误需显式确认</span>
+            </div>
+          </article>
+
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><circle cx="16" cy="7" r="2.2"/><path d="M19 7h1"/><path d="M4 12h3"/><circle cx="10" cy="12" r="2.2"/><path d="M13 12h7"/><path d="M4 17h9"/><circle cx="16" cy="17" r="2.2"/><path d="M19 17h1"/></svg>
+            </div>
+            <h3 data-i18n="f5.title">外观与设置</h3>
+            <p data-i18n="f5.body">跟随系统 / 浅色 / 深色主题，6 种强调色、4 套极光壁纸、玻璃强度与圆角滑块，还能从 favicon 提取主色「融合网页色彩」。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f5.c1">实时生效并持久化</span>
+              <span class="chip" data-i18n="f5.c2">支持清除浏览数据</span>
+            </div>
+          </article>
+
+          <article class="glass feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="m6 7 1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>
+            </div>
+            <h3 data-i18n="f6.title">清除浏览数据</h3>
+            <p data-i18n="f6.body">一键清除 Cookie、网页缓存、网站存储与各标签历史，外观设置与常去快捷方式保留；「关于与开源许可」面板提供版本、MIT 与字体 OFL 说明。</p>
+            <div class="chips">
+              <span class="chip" data-i18n="f6.c1">历史 · Cookie · 缓存</span>
+              <span class="chip" data-i18n="f6.c2">保留外观与常去</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Screenshots</p>
+          <h2 data-i18n="shots.h2">一眼看全。</h2>
+          <p data-i18n="shots.p">截图来自仓库中的可交互预览，不是真机实拍；点击下方按钮可打开完整模拟。</p>
+        </div>
+
+        <div class="shots">
+          <figure class="shot"><img src="/images/posts/lito/home.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 静默首页"><figcaption data-i18n="shot.home">静默首页</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/omnibox-empty.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 空输入搜索面板"><figcaption data-i18n="shot.omnibox">空输入搜索面板</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/quick.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 常去快捷方式面板"><figcaption data-i18n="shot.quick">常去快捷方式</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/more.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 更多面板"><figcaption data-i18n="shot.more">更多</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/page.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 网页模式悬浮玻璃底栏"><figcaption data-i18n="shot.page">网页模式</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/fan-open.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 隐藏式标签扇"><figcaption data-i18n="shot.fan">隐藏式标签扇</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/tabs.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 标签页总览"><figcaption data-i18n="shot.tabs">标签页总览</figcaption></figure>
+          <figure class="shot"><img src="/images/posts/lito/settings.png" width="780" height="1688" loading="lazy" decoding="async" alt="Lito 外观与设置"><figcaption data-i18n="shot.settings">外观与设置</figcaption></figure>
+        </div>
+
+        <div class="gallery-cta">
+          <a class="btn btn-primary" href="/lito/preview/" data-i18n="shots.cta">打开可交互预览</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="get">
+      <div class="wrap">
+        <div class="glass get-panel">
+          <div>
+            <p class="eyebrow">Get Lito</p>
+            <h2 data-i18n="get.h2">本地优先，<br>开源可玩。</h2>
+            <p class="lead" data-i18n="get.p">源码以 MIT 许可开源。签名 HAP 会在发布后通过 GitHub Releases 分发；也可以按 README 使用 DevEco Studio 构建和安装。</p>
+            <div class="get-actions">
+              <a class="btn btn-primary" href="https://github.com/Cyun0221/Lito/releases" target="_blank" rel="noopener noreferrer" data-i18n="get.btnReleases">GitHub Releases</a>
+              <a class="btn btn-ghost" href="https://github.com/Cyun0221/Lito#readme" target="_blank" rel="noopener noreferrer" data-i18n="get.btnReadme">阅读 README</a>
+              <a class="btn btn-ghost" href="https://github.com/Cyun0221/Lito/blob/main/docs/RELEASE.md" target="_blank" rel="noopener noreferrer" data-i18n="get.btnGuide">构建与发布指南</a>
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div class="fact">
+              <dt data-i18n="fact.platform.l">平台</dt>
+              <dd data-i18n="fact.platform.v">HarmonyOS 7 · API 21 起；构建环境 DevEco Studio 6.0.1</dd>
+            </div>
+            <div class="fact">
+              <dt data-i18n="fact.perms.l">权限</dt>
+              <dd data-i18n="fact.perms.v">INTERNET 与 DETECT_GESTURE（仅用于握姿识别；拒绝时自动回退右侧，不反复弹窗）</dd>
+            </div>
+            <div class="fact">
+              <dt data-i18n="fact.data.l">数据</dt>
+              <dd data-i18n="fact.data.v">全部保存在本机 preferences；没有账号、统计 SDK、广告或云同步</dd>
+            </div>
+            <div class="fact">
+              <dt data-i18n="fact.license.l">许可</dt>
+              <dd data-i18n="fact.license.v">MIT License · © 2026 Cyun (Cyun0221)</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <span data-i18n="footer.tagline">Lito — 一块会呼吸的玻璃，和藏起来的手势。</span>
+        <div class="footer-links">
+          <a href="https://github.com/Cyun0221/Lito" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/" data-i18n="footer.home">主站</a>
+          <a href="/projects/" data-i18n="footer.projects">项目页</a>
+          <a href="/lito/privacy/" data-i18n="footer.privacy">隐私政策</a>
+          <a href="https://github.com/Cyun0221/Lito/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.changelog">更新日志</a>
+        </div>
+      </div>
+      <p class="footer-note" data-i18n="footer.note">本页面为纯静态站点，不包含统计或追踪脚本。界面预览中的网页内容为模拟数据。</p>
+    </div>
+  </footer>
+
+  <script src="/lito/assets/theme.js"></script>
+  <script src="/lito/assets/site.js"></script>
+</body>
+</html>

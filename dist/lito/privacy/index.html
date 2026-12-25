@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lito 隐私政策</title>
+  <meta name="description" content="Lito 隐私政策：没有账号、没有统计 SDK、没有广告、没有云端同步，也不会上传你的浏览数据。">
+  <meta name="theme-color" content="#f4f7fd">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var themeParam=new URLSearchParams(location.search).get("theme");(themeParam==="dark"||themeParam!=="light"&&localStorage.getItem("lito-theme")==="dark")&&(document.documentElement.dataset.theme="dark")}catch(e){}
+</script>
+  <link rel="icon" type="image/png" href="/lito/assets/icon.png">
+  <link rel="stylesheet" href="/lito/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/lito/" aria-label="Lito">
+        <img src="/lito/assets/wordmark-light.png" data-theme-light="/lito/assets/wordmark-light.png" data-theme-dark="/lito/assets/wordmark-dark.png" alt="Lito" width="133" height="57">
+        <span class="brand-sub">HarmonyOS browser shell</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/lito/">首页</a>
+        <a href="/lito/#philosophy">设计理念</a>
+        <a href="/lito/#features">特性</a>
+        <a href="/lito/preview/">在线预览</a>
+        <a href="https://github.com/Cyun0221/Lito" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到深色主题" aria-pressed="false" title="深色主题">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <a class="btn btn-ghost btn-sm" href="/lito/">返回官网</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap doc-wrap">
+    <a class="doc-back" href="/lito/">← 返回 Lito 官网</a>
+    <article class="glass doc-card doc">
+<h1>Lito 隐私政策</h1>
+<p><strong>生效日期：2026-12-19</strong></p>
+<p>Lito（以下简称「本应用」）是一个基于 HarmonyOS ArkUI + ArkWeb 的本地优先浏览器壳。我们尽量少地处理你的信息：<strong>没有账号、没有统计 SDK、没有广告、没有云端同步，也不会上传你的浏览数据。</strong></p>
+<p>使用本应用前，请阅读以下说明。</p>
+<hr>
+<h2>1. 我们不会收集的信息</h2>
+<ul>
+<li>不要求注册或登录账号</li>
+<li>不收集设备标识符、通讯录、精确位置、IMEI 等个人信息用于分析或广告</li>
+<li>不内置统计分析、埋点、广告或第三方数据 SDK</li>
+<li>不将你的浏览历史、常去快捷方式、搜索词或设置上传到我们的服务器（本应用没有自建后端服务器）</li>
+<li>不出售、不出租、不与第三方共享你的本地数据</li>
+</ul>
+<hr>
+<h2>2. 仅保存在你设备本地的数据</h2>
+<p>以下数据保存在应用沙盒的本地 <code>preferences</code>（键名存储文件为历史遗留的 <code>fuguang_store</code>）中，仅用于提供浏览器功能：</p>
+<table>
+<thead><tr><th>数据</th><th>内容</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>外观与设置</td><td>主题模式、强调色、壁纸、模糊档位与开关、圆角、动态取色、搜索引擎、标签扇触发侧、首次提示标记、<code>storeVersion</code></td><td>记住你的外观与偏好设置</td></tr>
+<tr><td>浏览历史</td><td>最近最多 200 条记录的 URL、标题、时间、从网页图标提取的色调（<code>tintPastel</code> / <code>tintDeep</code>）</td><td>在历史记录面板展示、支持再次打开</td></tr>
+<tr><td>常去快捷方式</td><td>最多 12 个快捷方式的名称、URL、首字母与颜色</td><td>首页上滑「常去」与常去管理</td></tr>
+</tbody>
+</table>
+<ul>
+<li>这些数据不会离开你的设备。</li>
+<li>网页在运行过程中可能产生 Cookie、DOM Storage、缓存等数据，由 HarmonyOS ArkWeb 内核保存在应用本地沙盒中，用于维持网页登录态和正常加载。</li>
+<li>你可以在应用内通过「历史记录 → 清空」删除浏览历史；外观设置可通过「恢复默认外观」重置。</li>
+<li>在「外观与设置」底部点击「清除浏览数据」，确认后会清除所有 Cookie、网页缓存、网站存储数据（DOM Storage / Web SQL）与应用内浏览历史，外观设置与常去快捷方式保留。</li>
+<li>卸载应用或清除应用数据也会按 HarmonyOS 系统机制移除应用沙盒数据。</li>
+</ul>
+<hr>
+<h2>3. 权限与系统能力</h2>
+<p>本应用仅声明以下权限：</p>
+<h3>3.1 <code>ohos.permission.INTERNET</code>（网络访问）</h3>
+<p>用于加载你访问的网页、搜索词查询、下载链接交给系统浏览器处理等基本浏览功能。</p>
+<h3>3.2 <code>ohos.permission.DETECT_GESTURE</code>（动作识别，<code>user_grant</code>）</h3>
+<ul>
+<li><strong>用途</strong>：识别左手或右手握持，使隐藏式标签扇的触发热区自动出现在握持手一侧。</li>
+<li><strong>申请时机</strong>：仅当「跟随握持手 + 网页模式 + 标签页 ≥ 2」条件首次满足时申请；手动选择左侧/右侧时不会申请。</li>
+<li><strong>拒绝或设备不支持</strong>：自动回退为固定在右侧，不反复弹窗，不影响浏览、标签切换和其他功能。</li>
+<li><strong>数据处理</strong>：握持状态仅在本机用于界面布局，只在应用处于前台时订阅，退到后台立即取消订阅；<strong>不上传、不持久化原始传感器数据</strong>。</li>
+</ul>
+<p>本应用不申请摄像头、麦克风、通讯录、短信或定位权限。</p>
+<hr>
+<h2>4. 网页、搜索与第三方服务</h2>
+<p>Lito 是一个浏览器壳，实际网页内容由你访问的网站提供：</p>
+<ul>
+<li>当你输入网址或搜索词时，请求会直接发送到对应网站或你选择的搜索引擎（必应 / 百度 / 谷歌 / DuckDuckGo）。这些第三方服务会按其自身隐私政策接收常规网络信息（如 IP 地址、User-Agent、Cookie 等），Lito 不参与其数据处理。</li>
+<li>网页中的 Cookie、LocalStorage、IndexedDB 等由 ArkWeb 内核按网站要求保存在本地，用于网页正常工作。</li>
+<li>本应用配置允许访问明文 <code>http://</code> 站点（方便局域网或未启用 HTTPS 的站点）；明文 HTTP 存在被中间人窃听或篡改的风险，建议仅在可信网络使用，敏感操作优先使用 HTTPS 站点。</li>
+<li>HTTPS 网站证书校验失败时，应用会先停止加载并提示风险；只有你主动选择「继续访问（不推荐）」时，才会忽略本次证书警告继续加载。</li>
+<li>本应用默认拒绝网页的摄像头/麦克风等权限请求及地理定位请求，并会给出提示；不会静默授权。</li>
+<li>网页中的 <code>tel:</code> / <code>mailto:</code> / <code>sms:</code> 等受支持的外部 scheme 会交给系统对应应用处理；未知 scheme 会被拦截并提示。</li>
+</ul>
+<hr>
+<h2>5. 剪贴板、文件与其他系统交互</h2>
+<ul>
+<li><strong>复制链接</strong>：仅在你主动点击「复制链接」时，将当前网页 URL 写入系统剪贴板。</li>
+<li><strong>文件选择</strong>：网页请求文件上传时，由系统相册选择器让你主动选择图片；所选文件仅提供给当前网页，Lito 不额外收集或上传。</li>
+<li><strong>下载</strong>：下载链接会提示并交给系统浏览器/系统能力处理，Lito 不自行保存或分析下载内容。</li>
+<li><strong>外部链接</strong>：<code>tel:</code>、<code>mailto:</code>、<code>sms:</code> 等由系统拉起对应应用。</li>
+</ul>
+<hr>
+<h2>6. 第三方组件与许可</h2>
+<ul>
+<li>本应用不包含广告、统计或数据分析 SDK。</li>
+<li>字标图片使用 Playfair Display 与 Noto Sans SC 字体导出（均为 SIL Open Font License 1.1），仓库不包含字体文件；仅作字标展示。</li>
+<li>项目源代码以 <a href="https://github.com/Cyun0221/Lito/blob/main/LICENSE">MIT License</a> 开源。</li>
+</ul>
+<hr>
+<h2>7. 数据共享、转让与跨境传输</h2>
+<ul>
+<li>我们不会将你的本地数据上传、共享、转让或跨境传输给任何第三方。</li>
+<li>你主动访问的网站/搜索引擎会按其自身规则处理你的网络请求，这属于浏览器正常行为，与本应用运营方无关。</li>
+</ul>
+<hr>
+<h2>8. 你的权利与数据删除</h2>
+<ul>
+<li>你可以在应用内：
+<ul>
+<li>历史记录面板清空全部浏览历史；</li>
+<li>设置页「恢复默认外观」重置外观设置；</li>
+<li>在常去管理中长按移除快捷方式。</li>
+</ul>
+</li>
+<li>由于数据仅保存在设备本地，卸载本应用或清除应用数据会按系统机制移除应用沙盒中的本地数据。</li>
+<li>如你对隐私政策有疑问，或发现与描述不一致的行为，请通过仓库 Issue 联系我们：<a href="https://github.com/Cyun0221/Lito/issues">https://github.com/Cyun0221/Lito/issues</a>。</li>
+</ul>
+<hr>
+<h2>9. 政策更新</h2>
+<p>我们可能因功能变化或合规要求更新本政策；更新后的版本会随仓库提交并在本文件更新生效日期。重大变化会在应用版本更新说明中提示。</p>
+<hr>
+<h2>10. 联系与说明</h2>
+<ul>
+<li>项目仓库：<a href="https://github.com/Cyun0221/Lito">https://github.com/Cyun0221/Lito</a></li>
+<li>本政策为项目开源与应用分发提供的信息说明；如你所在司法辖区另有强制性消费者/隐私保护要求，以适用法律为准。</li>
+</ul>
+
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <span>Lito — 一块会呼吸的玻璃，和藏起来的手势。</span>
+        <div class="footer-links">
+          <a href="/lito/">官网</a>
+          <a href="/lito/preview/">在线预览</a>
+          <a href="https://github.com/Cyun0221/Lito" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/Cyun0221/Lito/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Markdown 源文件</a>
+        </div>
+      </div>
+      <p class="footer-note">本页面为纯静态页面，不包含统计或追踪脚本；内容与仓库 PRIVACY.md 保持同步。</p>
+    </div>
+  </footer>
+  <script src="/lito/assets/theme.js"></script>
+</body>
+</html>

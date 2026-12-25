@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lito · 极简浏览器 UI 预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #171a21;
+    font-family: "HarmonyOS Sans SC", "HarmonyOS Sans", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    color: #0D1626;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; border: 0; background: none; padding: 0; margin: 0; color: inherit; cursor: pointer; }
+  input { font-family: inherit; }
+  a { cursor: pointer; }
+
+  /* ---------- 手机画布 ---------- */
+  .app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    isolation: isolate;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  @media (min-width: 560px) and (min-height: 700px) {
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(circle at 30% 10%, #2a3040, #151820 70%); }
+    .app { width: 390px; height: 844px; border-radius: 46px; box-shadow: 0 0 0 10px #0b0d12, 0 0 0 12px #2c3140, 0 40px 90px rgba(0,0,0,.55); }
+  }
+
+  /* ---------- 壁纸 ---------- */
+  .wallpaper { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .w-base { position: absolute; inset: 0; background: linear-gradient(165deg, var(--w-top) 0%, var(--w-mid) 50%, var(--w-bottom) 100%); }
+  .w-layer { position: absolute; inset: 0; }
+  .w1 { background: radial-gradient(circle 640px at 2% 0%, var(--w-g1) 0%, var(--w-g1z) 100%); }
+  .w2 { background: radial-gradient(circle 520px at 100% 8%, var(--w-g2) 0%, var(--w-g2z) 100%); }
+  .w3 { background: radial-gradient(circle 560px at 88% 82%, var(--w-g3) 0%, var(--w-g3z) 100%); }
+  .w4 { background: radial-gradient(circle 500px at 0% 96%, var(--w-g4) 0%, var(--w-g4z) 100%); }
+
+  /* ---------- 玻璃 ---------- */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--bri));
+    backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--bri));
+    border: 1px solid var(--glass-border);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(calc(var(--blur) + 10px)) saturate(var(--sat)) brightness(var(--bri));
+    backdrop-filter: blur(calc(var(--blur) + 10px)) saturate(var(--sat)) brightness(var(--bri));
+    border: 1px solid var(--glass-border);
+  }
+  .ic { width: 22px; height: 22px; display: block; flex: none; }
+  .ic use { pointer-events: none; }
+
+  /* ---------- 状态栏 ---------- */
+  .statusbar {
+    position: absolute; left: 0; right: 0; top: 0; height: 50px; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 28px 0 32px; color: var(--ink); pointer-events: none;
+  }
+  .app[data-bg="page"] .statusbar { color: #0D1626; }
+  .sb-time { font-size: 15.5px; font-weight: 600; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+  .sb-icons { display: flex; align-items: center; gap: 6px; }
+  .sb-icons svg { display: block; }
+  .home-bar {
+    position: absolute; left: 50%; bottom: 8px; width: 126px; height: 5px; margin-left: -63px;
+    border-radius: 3px; background: var(--ink); opacity: .3; z-index: 90; pointer-events: none;
+  }
+
+  /* ---------- 主页 ---------- */
+  .home { position: absolute; inset: 0; z-index: 2; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: none; }
+  .home::-webkit-scrollbar { display: none; }
+  .home.active { display: block; }
+  .home-inner { padding: 64px 20px 0; min-height: 100%; display: flex; flex-direction: column; align-items: stretch; }
+  .brand { display: flex; align-items: center; gap: 10px; align-self: flex-start; }
+  .brand-mark {
+    width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; position: relative;
+    background: linear-gradient(140deg, rgba(255,255,255,.92), rgba(255,255,255,.32));
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 10px var(--shadow-soft);
+  }
+  .brand-mark i { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); opacity: .92; }
+  .brand b { font-size: 17px; font-weight: 500; letter-spacing: 3px; color: var(--ink); }
+
+  .clock-block { margin-top: 34px; }
+  .greet { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+  .greet b { font-weight: 500; color: var(--ink); }
+  .greet span { color: var(--ink2); }
+  .clock {
+    font-family: "Segoe UI", "HarmonyOS Sans SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 80px; font-weight: 200; line-height: 88px; letter-spacing: -3px; color: var(--ink);
+    font-variant-numeric: tabular-nums; margin-left: -3px;
+  }
+
+  .search-capsule {
+    margin-top: 28px; width: 100%; height: 58px; border-radius: 29px; display: flex; align-items: center;
+    padding: 0 11px 0 17px; gap: 10px; text-align: left;
+    box-shadow: 0 10px 26px var(--shadow);
+    transition: transform .16s ease;
+  }
+  .search-capsule:active { transform: scale(.985); }
+  .search-capsule .ic { color: var(--ink2); width: 20px; height: 20px; }
+  .search-capsule .placeholder { flex: 1; font-size: 15px; color: var(--ink3); }
+  .search-go { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 12px var(--accent-line); }
+  .search-go .ic { width: 17px; height: 17px; color: var(--on-accent); stroke-width: 2; }
+
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 32px; margin-bottom: 12px; }
+  .sec-head span { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .sec-head em { font-style: normal; font-size: 12px; color: var(--ink3); }
+  .sec-head.recent-head { margin-top: 26px; margin-bottom: 10px; }
+  .sec-head.recent-head a { font-size: 13px; color: var(--accent-text); padding: 8px 0 8px 12px; }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 8px; row-gap: 2px; margin: 0 -4px; }
+  .quick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 4px 10px; border-radius: 22px; transition: transform .14s ease; }
+  .quick:active { transform: scale(.94); }
+  .tile {
+    width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center;
+    font-size: 23px; font-weight: 700; color: var(--c);
+    background: var(--card); border: 1px solid var(--glass-border-soft);
+    box-shadow: 0 6px 16px var(--shadow-soft);
+  }
+  [data-dark="true"] .tile { color: color-mix(in srgb, var(--c) 55%, white); }
+  .quick span { font-size: 12px; color: var(--ink2); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .recent-card { border-radius: 24px; background: var(--card); border: 1px solid var(--glass-border-soft); box-shadow: 0 8px 20px var(--shadow-soft); overflow: hidden; }
+  .recent-row { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 14px 0 12px; text-align: left; width: 100%; }
+  .recent-row:active { background: var(--glass-soft); }
+  .mini-mono { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; font-size: 15px; font-weight: 700; color: var(--c); background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  [data-dark="true"] .mini-mono { color: color-mix(in srgb, var(--c) 55%, white); }
+  .recent-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .recent-meta b { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-meta span { font-size: 12px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-time { font-size: 12px; color: var(--ink3); flex: none; }
+  .recent-divider { height: 1px; background: var(--divider); margin: 0 14px 0 60px; }
+
+  /* ---------- 底栏 ---------- */
+  .dock-wrap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 12px 26px; display: none; justify-content: center; pointer-events: none; }
+  .dock-wrap.active { display: flex; }
+  .dock { pointer-events: auto; display: flex; align-items: center; }
+  .home-dock { height: 56px; padding: 0 6px; border-radius: 28px; gap: 2px; box-shadow: 0 12px 30px var(--shadow); }
+  .page-dock { width: 100%; height: 58px; padding: 0 5px; border-radius: var(--radius); box-shadow: 0 12px 32px var(--shadow); }
+  .d-tabs-chip { height: 44px; padding: 0 15px; border-radius: 22px; background: var(--glass-soft); display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--ink); }
+  .d-tabs-chip .ic { width: 20px; height: 20px; }
+  .d-icon-btn { width: 46px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--ink); }
+  .d-icon-btn .ic { width: 21px; height: 21px; }
+  .navbtn { width: 40px; height: 44px; display: grid; place-items: center; color: var(--ink); flex: none; }
+  .navbtn .ic { width: 22px; height: 22px; }
+  .navbtn.disabled { opacity: .26; }
+  .address-pill { flex: 1; min-width: 0; height: 40px; border-radius: 20px; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); display: flex; align-items: center; gap: 7px; padding: 0 12px; margin: 0 2px; }
+  .address-pill .ic { width: 14px; height: 14px; color: var(--ink2); }
+  .address-pill span { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab-count { width: 42px; height: 44px; display: grid; place-items: center; flex: none; }
+  .tab-count span { min-width: 30px; height: 30px; padding: 0 7px; border-radius: 11px; display: grid; place-items: center; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  .dots-btn { width: 40px; height: 44px; display: grid; place-items: center; color: var(--ink); flex: none; }
+  .dots-btn .ic { width: 22px; height: 22px; }
+
+  /* ---------- 模拟网页（哔哩哔哩风格） ---------- */
+  .page { position: absolute; inset: 0; z-index: 1; display: none; overflow-y: auto; background: #F6F7FB; color: #18191C; scrollbar-width: none; }
+  .page::-webkit-scrollbar { display: none; }
+  .page.active { display: block; }
+  .site-head { background: linear-gradient(180deg, #FFE9F0 0%, #FFF4F7 70%, #F6F7FB 100%); padding: 54px 0 0; }
+  .site-top { display: flex; align-items: center; gap: 10px; padding: 8px 16px 6px; }
+  .site-logo { color: #FB7299; font-weight: 800; font-size: 22px; letter-spacing: -.5px; font-family: "Segoe UI", Arial, sans-serif; flex: none; }
+  .site-search { flex: 1; height: 36px; border-radius: 18px; background: #fff; display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #9AA0AA; font-size: 13px; box-shadow: 0 2px 8px rgba(251,114,153,.10); }
+  .site-search svg { width: 15px; height: 15px; }
+  .site-chips { display: flex; gap: 20px; padding: 8px 16px 12px; font-size: 14px; color: #5B6270; overflow: hidden; white-space: nowrap; }
+  .site-chips b { color: #FB7299; font-weight: 600; position: relative; }
+  .site-chips b::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: #FB7299; }
+  .feed { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 8px 12px 130px; }
+  .vcard { display: flex; flex-direction: column; gap: 6px; }
+  .vthumb { aspect-ratio: 16 / 10; border-radius: 12px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(30,40,70,.08); }
+  .vthumb::after { content: attr(data-t); position: absolute; right: 6px; bottom: 6px; font-size: 10.5px; color: #fff; background: rgba(0,0,0,.55); border-radius: 5px; padding: 1px 5px; font-variant-numeric: tabular-nums; }
+  .vthumb i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.35); filter: blur(1px); }
+  .vtitle { font-size: 13.5px; line-height: 1.4; font-weight: 500; color: #1D2129; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vmeta { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: #8B919C; }
+  .vmeta i { width: 14px; height: 14px; border-radius: 50%; background: #DDE2EA; display: inline-block; }
+
+  /* ---------- 主色光晕 / 进度线 ---------- */
+  .page-glow { position: absolute; left: 50%; bottom: 54px; width: 340px; height: 230px; margin-left: -170px; z-index: 3; pointer-events: none; display: none; background: radial-gradient(circle 170px at 50% 88%, var(--page-glow) 0%, var(--page-glow-soft) 100%); }
+  .page-glow.active { display: block; }
+  .load-line { position: absolute; left: 0; top: 52px; height: 2.5px; width: 36%; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); z-index: 6; display: none; }
+  .load-line.active { display: block; }
+
+  /* ---------- 错误页 ---------- */
+  .error { position: absolute; inset: 0; z-index: 2; display: none; }
+  .error.active { display: block; }
+  .error-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 60px 0 110px; }
+  .error-card { width: 88%; padding: 28px 20px 20px; border-radius: 32px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 14px 36px var(--shadow); }
+  .err-icon { width: 66px; height: 66px; border-radius: 33px; display: grid; place-items: center; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); color: var(--ink2); }
+  .err-icon .ic { width: 30px; height: 30px; }
+  .error-card h2 { margin: 18px 0 0; font-size: 19px; font-weight: 500; color: var(--ink); }
+  .error-card p { margin: 8px 0 0; font-size: 14px; line-height: 22px; color: var(--ink2); }
+  .err-domain { margin-top: 12px; font-size: 12px; color: var(--ink2); padding: 6px 12px; border-radius: 12px; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  .err-actions { display: flex; gap: 10px; width: 100%; margin-top: 22px; }
+  .btn { height: 46px; border-radius: 23px; flex: 1; font-size: 15px; font-weight: 500; display: grid; place-items: center; transition: transform .14s ease, opacity .14s ease; }
+  .btn:active { transform: scale(.97); opacity: .85; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: var(--glass-soft); color: var(--ink); border: 1px solid var(--glass-border-soft); }
+
+  /* ---------- 遮罩 / 面板通用 ---------- */
+  .ov { position: absolute; inset: 0; z-index: 50; display: none; }
+  .ov.active { display: block; }
+  .scrim { position: absolute; inset: 0; background: var(--scrim); }
+  .scrim.light { background: var(--scrim-light); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp { from { transform: translateY(26px); } to { transform: translateY(0); } }
+  @keyframes dropDown { from { transform: translateY(-18px) scale(.985); } to { transform: translateY(0) scale(1); } }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; border-radius: 32px 32px 0 0; padding: 0 16px 32px;
+    box-shadow: 0 -8px 40px var(--shadow); animation: fadeUp .32s cubic-bezier(.2,.8,.2,1) both;
+    display: flex; flex-direction: column;
+  }
+  .handle { width: 36px; height: 4px; border-radius: 2px; background: var(--ink3); opacity: .5; margin: 10px auto 12px; flex: none; }
+  .ov-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 2px 4px 10px 8px; flex: none; }
+  .ov-head h2 { margin: 0 0 3px; font-size: 22px; font-weight: 500; color: var(--ink); line-height: 1.25; }
+  .ov-head p { margin: 0; font-size: 13px; color: var(--ink2); }
+  .pill-btn { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; flex: none; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); color: var(--ink); }
+  .pill-btn.accent { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-text); }
+  .pill-btn.danger { color: var(--danger); }
+  .pill-btn .ic { width: 16px; height: 16px; }
+
+  /* ---------- 地址 / 搜索面板 ---------- */
+  .omni-wrap { position: absolute; left: 12px; right: 12px; top: 58px; animation: dropDown .3s cubic-bezier(.2,.8,.2,1) both; }
+  .omni { border-radius: 28px; box-shadow: 0 14px 38px var(--shadow); padding-bottom: 6px; }
+  .omni-row { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 15px; height: 62px; }
+  .omni-row > .ic { color: var(--ink2); width: 19px; height: 19px; }
+  .omni-row input { flex: 1; min-width: 0; height: 48px; border: 0; outline: 0; background: transparent; font-size: 16px; color: var(--ink); padding: 0 6px; caret-color: var(--accent); user-select: text; }
+  .omni-row input::placeholder { color: var(--ink3); }
+  .omni-clear { width: 28px; height: 28px; border-radius: 14px; background: var(--glass-soft); display: grid; place-items: center; color: var(--ink2); flex: none; }
+  .omni-clear .ic { width: 12px; height: 12px; }
+  .omni-cancel { font-size: 15px; color: var(--ink2); padding: 0 8px; height: 40px; flex: none; }
+  .omni-divider { height: 1px; background: var(--divider); margin: 0 16px; }
+  .omni-label { font-size: 12px; font-weight: 500; color: var(--ink3); padding: 12px 18px 4px; }
+  .omni-list { padding: 0 6px; }
+  .omni-item { display: flex; align-items: center; gap: 12px; width: 100%; height: 56px; padding: 0 12px 0 12px; border-radius: 18px; text-align: left; }
+  .omni-item:active { background: var(--glass-soft); }
+  .omni-item.compact { height: 52px; }
+  .omni-ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--glass-soft); flex: none; color: var(--ink2); }
+  .omni-ic.accent { background: var(--accent-soft); color: var(--accent-text); }
+  .omni-ic .ic { width: 18px; height: 18px; }
+  .omni-ic.mono { font-size: 14px; font-weight: 700; color: var(--c); background: var(--glass-soft); border: 1px solid var(--glass-border-soft); border-radius: 12px; width: 36px; height: 36px; }
+  [data-dark="true"] .omni-ic.mono { color: color-mix(in srgb, var(--c) 55%, white); }
+  .omni-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .omni-text b { font-size: 15px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .omni-text span { font-size: 12px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .omni-item .end { font-size: 12px; color: var(--ink3); flex: none; }
+  .omni-item .chev { color: var(--ink3); opacity: .7; width: 15px; height: 15px; flex: none; }
+  .omni-item .arrow { color: var(--ink3); width: 17px; height: 17px; flex: none; }
+
+  /* ---------- 标签页总览 ---------- */
+  .tabs-ov { position: absolute; inset: 0; display: none; flex-direction: column; padding: 64px 0 34px; z-index: 55; }
+  .tabs-ov.active { display: flex; }
+  .tabs-scrim {
+    position: absolute; inset: 0; z-index: 0;
+    background: var(--tabs-scrim);
+    -webkit-backdrop-filter: blur(34px) saturate(1.2); backdrop-filter: blur(34px) saturate(1.2);
+  }
+  .tabs-head { animation: tabsIn .28s ease both; }
+  .tabs-grid { animation: tabsIn .32s ease both; }
+  @keyframes tabsIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .tabs-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 0 20px; }
+  .tabs-head h2 { margin: 0 0 3px; font-size: 26px; font-weight: 500; color: var(--ink); }
+  .tabs-head p { margin: 0; font-size: 13px; color: var(--ink2); }
+  .tabs-head .pill-btn { background: var(--glass); box-shadow: 0 6px 14px var(--shadow-soft); }
+  .tabs-grid { position: relative; z-index: 1; flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 16px 10px; align-content: start; scrollbar-width: none; }
+  .tabs-grid::-webkit-scrollbar { display: none; }
+  .tcard { position: relative; height: 158px; border-radius: 26px; border: 1px solid var(--glass-border-soft); box-shadow: 0 8px 14px var(--shadow-soft); overflow: hidden; text-align: left; display: flex; flex-direction: column; padding: 14px; color: var(--ink); }
+  .tcard.active { border: 1.5px solid var(--accent); box-shadow: 0 8px 24px var(--accent-line); }
+  .tcard .sheen { position: absolute; inset: 0; background: radial-gradient(circle 240px at 96% 0%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 100%); pointer-events: none; }
+  [data-dark="true"] .tcard .sheen { background: radial-gradient(circle 240px at 96% 0%, rgba(255,255,255,.08) 0%, rgba(255,255,255,0) 100%); }
+  .tcard .mono { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: var(--c); background: rgba(255,255,255,.56); border: 1px solid var(--glass-border-soft); position: relative; z-index: 1; }
+  [data-dark="true"] .tcard .mono { background: rgba(255,255,255,.10); color: color-mix(in srgb, var(--c) 55%, white); }
+  .tcard .grow { flex: 1; }
+  .tcard b { position: relative; z-index: 1; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tcard small { position: relative; z-index: 1; font-size: 12px; color: var(--ink2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tclose { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.58); border: 1px solid var(--glass-border-soft); color: var(--ink2); z-index: 3; }
+  [data-dark="true"] .tclose { background: rgba(255,255,255,.10); }
+  .tclose .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+  .tcard.newtab { border: 1px solid var(--glass-border-soft); background: var(--glass-soft); align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 14px var(--shadow-soft); }
+  .newtab .plus { width: 46px; height: 46px; border-radius: 23px; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-text); }
+  .newtab .plus .ic { width: 22px; height: 22px; stroke-width: 2; }
+  .newtab b { font-weight: 500; font-size: 14px; }
+
+  /* ---------- 菜单面板 ---------- */
+  .sheet.menu { padding-bottom: 34px; }
+  .menu-id { display: flex; align-items: center; gap: 12px; padding: 2px 8px 16px; }
+  .menu-id .mono { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #D23B72; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); flex: none; }
+  [data-dark="true"] .menu-id .mono { color: color-mix(in srgb, #D23B72 55%, white); }
+  .menu-id b { display: block; font-size: 16px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-id span { display: block; font-size: 12.5px; color: var(--ink2); margin-top: 2px; }
+  .menu-id > div { flex: 1; min-width: 0; }
+  .menu-tiles { display: flex; padding-bottom: 12px; }
+  .m-tile { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); }
+  .m-tile i { width: 50px; height: 50px; border-radius: 17px; display: grid; place-items: center; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); color: var(--ink); }
+  .m-tile i .ic { width: 21px; height: 21px; }
+  .menu-div { height: 1px; background: var(--divider); margin: 0 0 6px; }
+  .menu-row { width: 100%; height: 52px; border-radius: 16px; display: flex; align-items: center; gap: 13px; padding: 0 8px; text-align: left; font-size: 15px; font-weight: 500; color: var(--ink); }
+  .menu-row:active { background: var(--glass-soft); }
+  .menu-row .ic { width: 20px; height: 20px; color: var(--ink2); }
+  .menu-row span { flex: 1; }
+  .menu-row .chev { width: 15px; height: 15px; color: var(--ink3); opacity: .7; }
+
+  /* ---------- 历史面板 ---------- */
+  .sheet.history { height: 74%; }
+  .hist-list { flex: 1; overflow-y: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .hist-list::-webkit-scrollbar { display: none; }
+  .hist-row { width: 100%; height: 58px; border-radius: 18px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 10px; text-align: left; }
+  .hist-row:active { background: var(--glass-soft); }
+
+  /* ---------- 设置面板 ---------- */
+  .sheet.settings { height: 86%; padding-bottom: 26px; }
+  .set-scroll { flex: 1; overflow-y: auto; padding: 0 4px 16px; scrollbar-width: none; }
+  .set-scroll::-webkit-scrollbar { display: none; }
+  .set-title { font-size: 13px; font-weight: 500; color: var(--ink2); margin: 18px 0 8px; }
+  .seg { display: flex; width: 100%; padding: 3px; border-radius: 21px; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  .seg button { flex: 1; height: 36px; border-radius: 18px; font-size: 14px; color: var(--ink2); transition: background .2s ease, color .2s ease; }
+  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .swatches { display: flex; justify-content: space-between; padding: 0 2px; }
+  .swatch { width: 42px; height: 42px; border-radius: 21px; border: 2px solid transparent; display: grid; place-items: center; transition: border-color .16s ease, transform .12s ease; }
+  .swatch:active { transform: scale(.92); }
+  .swatch.on { border-color: var(--ink); }
+  .swatch i { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; color: #fff; }
+  .swatch i .ic { width: 14px; height: 14px; stroke-width: 2.6; display: none; }
+  .swatch.on i .ic { display: block; }
+  .wps { display: flex; gap: 10px; align-items: flex-start; }
+  .wp-btn { flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; color: var(--ink2); }
+  .wp-btn.on span { color: var(--ink); font-weight: 500; }
+  .wp-thumb { position: relative; width: 100%; height: 88px; border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border-soft); box-shadow: 0 5px 8px var(--shadow-soft); }
+  .wp-btn.on .wp-thumb { border: 2px solid var(--accent); box-shadow: 0 5px 16px var(--accent-line); }
+  .wp-thumb .mini-pill { position: absolute; left: 21%; top: 50%; width: 58%; height: 12px; margin-top: -6px; border-radius: 6px; border: 1px solid var(--glass-border); background: var(--glass); box-shadow: 0 3px 8px var(--shadow-soft); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .radius-row { display: flex; align-items: center; gap: 10px; height: 46px; }
+  .radius-row label { font-size: 14px; color: var(--ink); width: 88px; flex: none; }
+  .radius-row output { font-size: 12px; color: var(--ink3); width: 26px; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 2px; background: var(--slider-track); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.06); box-shadow: 0 2px 6px rgba(20,30,60,.25); cursor: pointer; }
+  .toggle-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+  .toggle-row > div { flex: 1; }
+  .toggle-row b { display: block; font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .toggle-row span { font-size: 12.5px; line-height: 18px; color: var(--ink2); }
+  .switch { width: 46px; height: 28px; border-radius: 14px; background: var(--switch-off); position: relative; flex: none; transition: background .2s ease; }
+  .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s ease; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(18px); }
+  .engines { display: flex; flex-wrap: wrap; gap: 8px; }
+  .engines button { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; color: var(--ink2); background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  .engines button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .reset-btn { margin-top: 14px; height: 42px; padding: 0 16px; border-radius: 21px; font-size: 14px; font-weight: 500; color: var(--accent-text); background: var(--glass-soft); border: 1px solid var(--glass-border-soft); }
+  .about { text-align: center; font-size: 12px; color: var(--ink3); margin-top: 18px; }
+
+  /* ---------- 小提示 ---------- */
+  .toast { position: absolute; left: 50%; bottom: 118px; transform: translate(-50%, 10px); z-index: 95; padding: 10px 18px; border-radius: 20px; font-size: 13.5px; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: 0 10px 26px var(--shadow); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 静默首页 / 更多 / 抽屉 / 手势说明 ---------- */
+  .home { overflow: hidden; touch-action: none; }
+  .quiet-content { position: absolute; left: 0; right: 0; top: 180px; padding: 0 26px; display: flex; flex-direction: column; align-items: center; }
+  .quiet-brand { position: relative; width: 133px; height: 57px; margin-bottom: 22px; pointer-events: none; flex: none; }
+  .quiet-wordmark { display: none; width: 133px; height: 57px; pointer-events: none; }
+  [data-dark="false"] .wm-light { display: block; }
+  [data-dark="true"] .wm-dark { display: block; }
+  .quiet-brand-dot { position: absolute; left: 25.125px; top: 49.375px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-text); }
+  .quiet-content .search-capsule { margin-top: 0; }
+  [data-bg="home"][data-screen="omnibox"] .home .quiet-content { visibility: hidden; }
+  .sheet.more { padding-bottom: 34px; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 62px 8px 4px 12px; flex: none; }
+  .drawer-head h2 { margin: 0; font-size: 22px; font-weight: 500; color: var(--ink); }
+  .drawer-close { width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); color: var(--ink2); flex: none; }
+  .drawer-close .ic { width: 13px; height: 13px; stroke-width: 2.2; }
+  .sheet.drawer { top: 0; bottom: auto; height: 78%; border-radius: 0 0 36px 36px; padding: 0 10px 12px; animation: dropSheet .34s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes dropSheet { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  .drawer-scroll { flex: 1; overflow-y: auto; padding: 0 4px 6px; scrollbar-width: none; }
+  .drawer-scroll::-webkit-scrollbar { display: none; }
+  .drawer-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 10px 4px 10px; }
+  .drawer-sec span { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .drawer-sec em { font-style: normal; font-size: 12px; color: var(--ink3); }
+  .drawer-sec a { font-size: 13px; color: var(--accent-text); padding: 6px 0 6px 12px; }
+  .drawer-scroll .quick-grid { margin: 0; }
+  .drawer-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--ink3); opacity: .5; margin: 8px auto 6px; flex: none; }
+  .drawer-empty { padding: 22px 14px; border-radius: 24px; text-align: center; background: var(--card); border: 1px solid var(--glass-border-soft); }
+  .drawer-empty b { display: block; font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .drawer-empty span { font-size: 12px; color: var(--ink3); }
+  /* 上滑「常去」快捷面板 / 常去管理 */
+  .sheet.quick-sheet { padding-bottom: 30px; }
+  .sheet.quick-sheet .quick-grid { margin: 2px 0 0; }
+  .sheet.manage-sheet { padding-bottom: 34px; }
+  .sheet.manage-sheet .quick-grid { margin: 0; padding-bottom: 4px; }
+  .quick-empty { padding: 18px 12px 12px; text-align: center; font-size: 13px; line-height: 21px; color: var(--ink2); }
+  .tips-card { width: 100%; padding: 2px 14px; border-radius: 20px; background: var(--glass-soft); border: 1px solid var(--glass-border-soft); margin-bottom: 4px; }
+  .tip-row { display: flex; align-items: center; height: 40px; width: 100%; }
+  .tip-row b { width: 96px; flex: none; font-size: 13px; font-weight: 500; color: var(--ink); }
+  .tip-row span { flex: 1; font-size: 13px; color: var(--ink2); }
+  .tip-div { height: 1px; background: var(--divider); }
+  .page-dock .address-pill, .page-dock .tab-count span { border-color: var(--dock-tint-line); }
+  /* 网页上方不再放光晕与顶部进度线（与 App 一致） */
+  .page-glow, .load-line { display: none !important; }
+
+  /* ---------- 隐藏式标签扇（仅网页模式 + 标签 ≥ 2）---------- */
+  .fan-note { font-size: 12px; line-height: 18px; color: var(--ink2); margin-top: 8px; }
+  .fan-layer { position: absolute; inset: 0; z-index: 30; display: none; pointer-events: none; }
+  .fan-layer.active { display: block; }
+  .fan-scrim { position: absolute; inset: 0; background: rgba(8,15,30,.28); opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+  [data-dark="true"] .fan-scrim { background: rgba(2,6,15,.52); }
+  .fan-layer.open .fan-scrim { opacity: 1; pointer-events: auto; }
+  .fan-items { position: absolute; inset: 0; pointer-events: none; }
+  .fan-item { position: absolute; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; color: var(--c); background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: 0 8px 16px var(--shadow); -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); pointer-events: auto; opacity: 0; transform: scale(.45); z-index: 1; transition: opacity .2s cubic-bezier(.2,.8,.2,1), transform .2s cubic-bezier(.2,.8,.2,1), border-color .14s ease, box-shadow .14s ease; }
+  [data-dark="true"] .fan-item { color: color-mix(in srgb, var(--c) 55%, white); }
+  .fan-item.hot { border: 2px solid var(--accent); box-shadow: 0 8px 26px var(--accent-line); }
+  .fan-layer.open .fan-item { opacity: 1; transform: scale(1); }
+  .fan-layer.open .fan-item.hot { transform: scale(1.12); }
+  .fan-label { position: absolute; width: auto; height: 20px; line-height: 20px; padding: 0 8px; text-align: center; font-size: 10.5px; font-weight: 500; color: #fff; white-space: nowrap; border-radius: 10px; pointer-events: none; opacity: 0; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.65); z-index: 2; transition: opacity .2s ease, background .14s ease, font-weight .14s ease; }
+  .fan-label.hot { background: var(--accent); font-weight: 700; text-shadow: none; z-index: 3; }
+  .fan-layer.open .fan-label { opacity: 1; pointer-events: auto; }
+  .fan-all { position: absolute; width: 92px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: 0 8px 16px var(--shadow); -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); pointer-events: none; opacity: 0; transform: scale(.6); z-index: 2; transition: opacity .2s cubic-bezier(.2,.8,.2,1), transform .2s cubic-bezier(.2,.8,.2,1), background .14s ease, border-color .14s ease; }
+  .fan-all i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-text); }
+  .fan-label, .fan-all, .fan-hint, .fan-tag, .fan-ring, .fan-lens { -webkit-user-select: none; user-select: none; }
+  .fan-layer.open .fan-all { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .fan-all.hot { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .fan-all.hot i { background: #fff; }
+  .fan-layer.open .fan-all.hot { transform: scale(1.06); }
+  .fan-hint { position: absolute; width: 198px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: #EEF3FC; background: rgba(22,32,52,.84); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 8px 18px rgba(0,0,0,.32); opacity: 0; transition: opacity .35s ease; white-space: nowrap; pointer-events: none; }
+  .fan-hint.show { opacity: 1; }
+  .fan-hint > i { width: 5px; height: 5px; border-radius: 50%; background: #8FA6FF; flex: none; }
+  .fan-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .fan-ring { position: absolute; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.6px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4.6px), #000 calc(100% - 4px)); opacity: 0; transition: opacity .13s ease; pointer-events: none; }
+  [data-dark="true"] .fan-ring { background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), rgba(255,255,255,.2) 0); }
+  .fan-lens { position: absolute; width: 24px; height: 48px; background: rgba(255,255,255,.36); border: 1px solid rgba(255,255,255,.72); box-shadow: 0 6px 16px var(--shadow); opacity: 0; transition: opacity .13s ease; pointer-events: none; }
+  [data-dark="true"] .fan-lens { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.24); }
+  .fan-lens.right { border-radius: 24px 0 0 24px; border-right: 0; }
+  .fan-lens.left { border-radius: 0 24px 24px 0; border-left: 0; }
+  .fan-tag { position: absolute; width: 196px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #F0F5FD; background: rgba(22,32,52,.84); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 8px 16px rgba(0,0,0,.30); opacity: 0; transition: opacity .13s ease; white-space: nowrap; pointer-events: none; }
+  .fan-layer.pressing .fan-ring, .fan-layer.pressing .fan-lens, .fan-layer.pressing .fan-tag { opacity: 1; }
+  .fan-hot { position: absolute; width: 64px; height: 104px; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001s !important; transition-duration: .001s !important; }
+  }
+</style>
+</head>
+<body>
+<!-- ============ 图标 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 5 L7.8 12 L14.8 19"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9.2 5 L16.2 12 L9.2 19"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M4.5 11 A6.5 6.5 0 1 0 17.5 11 A6.5 6.5 0 1 0 4.5 11 M15.8 15.8 L20.6 20.6"/></symbol>
+    <symbol id="i-tabs" viewBox="0 0 24 24"><path d="M8 5.5 H16 A3 3 0 0 1 19 8.5 V16 M7 8.5 H13 A3 3 0 0 1 16 11.5 V16.5 A3 3 0 0 1 13 19.5 H7 A3 3 0 0 1 4 16.5 V11.5 A3 3 0 0 1 7 8.5 Z"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path class="fill" d="M3.8 12 A1.7 1.7 0 1 0 7.2 12 A1.7 1.7 0 1 0 3.8 12 Z M10.3 12 A1.7 1.7 0 1 0 13.7 12 A1.7 1.7 0 1 0 10.3 12 Z M16.8 12 A1.7 1.7 0 1 0 20.2 12 A1.7 1.7 0 1 0 16.8 12 Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2 L17.8 17.8 M17.8 6.2 L6.2 17.8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 10.5 H16 A2.5 2.5 0 0 1 18.5 13 V17.5 A2.5 2.5 0 0 1 16 20 H8 A2.5 2.5 0 0 1 5.5 17.5 V13 A2.5 2.5 0 0 1 8 10.5 Z M8.5 10.5 V8 A3.5 3.5 0 0 1 15.5 8 V10.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 20 12 A8 8 0 1 0 4 12 M4 12 H20 M12 4 C8.6 7.2 8.6 16.8 12 20 M12 4 C15.4 7.2 15.4 16.8 12 20"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.49 15 A9 9 0 1 1 18.37 5.64 L23 10 M23 4 V10 H17"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 L12 4.5 L20 11.5 M6.5 10 V19.5 H17.5 V10 M10 19.5 V14 H14 V19.5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 20 12 A8 8 0 1 0 4 12 M12 7.5 V12 L15.5 14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7 H6.8 M11.2 7 H20 M4 12 H12.8 M17.2 12 H20 M4 17 H4.8 M9.2 17 H20 M9 4.8 A2.2 2.2 0 1 1 9 9.2 A2.2 2.2 0 1 1 9 4.8 Z M15 9.8 A2.2 2.2 0 1 1 15 14.2 A2.2 2.2 0 1 1 15 9.8 Z M7 14.8 A2.2 2.2 0 1 1 7 19.2 A2.2 2.2 0 1 1 7 14.8 Z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5 H19 V11 M19 5 L10 14 M17 13.5 V17 A2 2 0 0 1 15 19 H7 A2 2 0 0 1 5 17 V9 A2 2 0 0 1 7 7 H10.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 8 H17 A2.5 2.5 0 0 1 19.5 10.5 V18 A2.5 2.5 0 0 1 17 20.5 H9 A2.5 2.5 0 0 1 6.5 18 V10.5 A2.5 2.5 0 0 1 9 8 Z M4.5 15.5 V6.5 A2.5 2.5 0 0 1 7 4 H15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7 H19 M9 7 V5 H15 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16.5 M13.5 11 V16.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.2 5.5 L15.8 12 L9.2 18.5"/></symbol>
+    <symbol id="i-arrowup" viewBox="0 0 24 24"><path d="M12 19 V5 M6 11 L12 5 L18 11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 20 12 A8 8 0 1 0 4 12 M12 7.5 V13 M12 16.4 V16.6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4 L14.4 9.2 L20 9.9 L15.9 13.8 L17 19.4 L12 16.6 L7 19.4 L8.1 13.8 L4 9.9 L9.6 9.2 Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app" data-dark="false" data-screen="home" data-bg="home">
+  <!-- 壁纸 -->
+  <div class="wallpaper" id="wallpaper">
+    <div class="w-base"></div>
+    <div class="w-layer w1"></div>
+    <div class="w-layer w2"></div>
+    <div class="w-layer w3"></div>
+    <div class="w-layer w4"></div>
+  </div>
+
+  <!-- 模拟网页 -->
+  <section class="page" id="page">
+    <div class="site-head">
+      <div class="site-top">
+        <span class="site-logo">bilibili</span>
+        <div class="site-search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg><span>搜索你感兴趣的内容</span></div>
+      </div>
+      <div class="site-chips"><b>推荐</b><span>热门</span><span>动画</span><span>音乐</span><span>知识</span><span>科技</span><span>生活</span></div>
+    </div>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <!-- 主页：只有一个搜索框；空白处手势唤起标签页 / 更多 / 常去与最近 / 切换标签 -->
+  <section class="home" id="home">
+    <div class="quiet-content">
+      <div class="quiet-brand" aria-label="Lito browser">
+        <img class="quiet-wordmark wm-light" src="wordmark-light.png" alt="Lito browser">
+        <img class="quiet-wordmark wm-dark" src="wordmark-dark.png" alt="">
+        <span class="quiet-brand-dot"></span>
+      </div>
+      <button class="search-capsule glass" onclick="setScreen('omnibox')">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg>
+        <span class="placeholder">搜索或输入网址</span>
+        <span class="search-go"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrowup"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 错误页 -->
+  <section class="error" id="error">
+    <div class="error-inner">
+      <div class="error-card glass-strong">
+        <div class="err-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-alert"/></svg></div>
+        <h2>无法打开这个页面</h2>
+        <p>找不到这个网站，检查一下地址是否拼错</p>
+        <span class="err-domain">www.zhihu.com</span>
+        <div class="err-actions">
+          <button class="btn primary" onclick="goPage()">重新加载</button>
+          <button class="btn ghost" onclick="goHome()">返回主页</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 光晕 & 进度线 -->
+  <div class="page-glow" id="pageGlow"></div>
+  <div class="load-line" id="loadLine"></div>
+
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span class="sb-time">09:41</span>
+    <span class="sb-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="17" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 6.5 C7 1.8 17 1.8 22 6.5"/><path d="M6 10.5 C9.3 7.4 14.7 7.4 18 10.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".8" y=".8" width="22" height="11.4" rx="3.4" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.6" y="2.6" width="15.5" height="7.8" rx="1.8" fill="currentColor"/><path d="M24.6 4.4 V8.6 C25.7 8.2 26.2 7.3 26.2 6.5 C26.2 5.7 25.7 4.8 24.6 4.4 Z" fill="currentColor" fill-opacity=".5"/></svg>
+    </span>
+  </div>
+
+  <!-- 底栏：网页 -->
+  <div class="dock-wrap" id="dockPage">
+    <div class="dock page-dock glass">
+      <button class="navbtn" onclick="goHome()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></button>
+      <button class="navbtn disabled"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-forward"/></svg></button>
+      <button class="address-pill" onclick="setScreen('omnibox')">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lock"/></svg>
+        <span>m.bilibili.com</span>
+      </button>
+      <button class="tab-count" onclick="openTabs('page')"><span>2</span></button>
+      <button class="dots-btn" onclick="setScreen('menu')"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><use href="#i-dots"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 隐藏式标签扇（预览）：平时只有看不见的透明热区，按住 0.8s 才出现 -->
+  <div class="fan-layer" id="fanLayer">
+    <div class="fan-hint" id="fanHintChip"><i></i><svg viewBox="0 0 24 24"><use href="#i-tabs"/></svg><span>按住这里 0.8 秒 · 切标签</span></div>
+    <div class="fan-tag" id="fanTag">按住中 · 走满 0.8 秒展开</div>
+    <div class="fan-ring" id="fanRing"></div>
+    <div class="fan-lens" id="fanLens"></div>
+    <div class="fan-scrim" id="fanScrim" onclick="closeFan()"></div>
+    <div class="fan-items" id="fanItems"></div>
+    <div class="fan-hot" id="fanHot" aria-label="按住呼出标签扇"></div>
+  </div>
+
+  <!-- 地址 / 搜索面板 -->
+  <div class="ov" id="ovOmnibox">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="omni-wrap">
+      <div class="omni glass-strong">
+        <div class="omni-row">
+          <svg class="ic" id="omniIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg>
+          <input id="omniInput" placeholder="搜索或输入网址" autocomplete="off" spellcheck="false">
+          <button class="omni-clear" id="omniClear" onclick="clearOmni()" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><use href="#i-close"/></svg></button>
+          <button class="omni-cancel" onclick="closeOverlay()">取消</button>
+        </div>
+        <div id="omniBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 标签页总览 -->
+  <div class="tabs-ov" id="ovTabs">
+    <div class="tabs-scrim"></div>
+    <div class="tabs-head">
+      <div><h2>标签页</h2><p>共 3 个，最多同时打开 8 个</p></div>
+      <button class="pill-btn" onclick="closeOverlay()">完成</button>
+    </div>
+    <div class="tabs-grid">
+      <button class="tcard newtab" onclick="closeOverlayTo('home')">
+        <span class="plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-plus"/></svg></span>
+        <b>新建标签页</b>
+      </button>
+      <button class="tcard" style="--c:#3D5BF0; background: linear-gradient(155deg, var(--ht), var(--hb));" onclick="goHome()">
+        <span class="sheen"></span>
+        <span class="mono">L</span><span class="grow"></span>
+        <b>主页</b><small>Lito</small>
+      </button>
+      <button class="tcard active" style="--c:#D23B72; background: linear-gradient(155deg, var(--pink-t), var(--pink-b));" onclick="goPage()">
+        <span class="sheen"></span>
+        <span class="mono">B</span><span class="grow"></span>
+        <b>哔哩哔哩 (゜-゜)つロ 干杯~</b><small>m.bilibili.com</small>
+        <span class="tclose"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><use href="#i-close"/></svg></span>
+      </button>
+      <button class="tcard" style="--c:#1D5FD6; background: linear-gradient(155deg, var(--blue-t), var(--blue-b));" onclick="goPage()">
+        <span class="sheen"></span>
+        <span class="mono">如</span><span class="grow"></span>
+        <b>如何看待「把浏览器界面做到极致」这件事？</b><small>www.zhihu.com</small>
+        <span class="tclose"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><use href="#i-close"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 页面菜单 -->
+  <div class="ov" id="ovMenu">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="sheet menu glass-strong">
+      <div class="handle"></div>
+      <div class="menu-id">
+        <span class="mono">B</span>
+        <div><b>哔哩哔哩 (゜-゜)つロ 干杯~-bilibili</b><span>m.bilibili.com</span></div>
+      </div>
+      <div class="menu-tiles">
+        <button class="m-tile" onclick="toast('页面已刷新'); goPage()"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg></i><span>刷新</span></button>
+        <button class="m-tile" onclick="toast('链接已复制'); closeOverlay()"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"/></svg></i><span>复制链接</span></button>
+        <button class="m-tile" onclick="toast('已添加到常去'); closeOverlay()"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-star"/></svg></i><span>添加到常去</span></button>
+        <button class="m-tile" onclick="toast('正在调用系统浏览器'); closeOverlay()"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-external"/></svg></i><span>系统浏览器</span></button>
+      </div>
+      <div class="menu-div"></div>
+      <button class="menu-row" onclick="setScreen('history')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-history"/></svg><span>历史记录</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+      <button class="menu-row" onclick="setScreen('settings')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg><span>外观与设置</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 历史记录 -->
+  <div class="ov" id="ovHistory">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="sheet history glass-strong">
+      <div class="handle"></div>
+      <div class="ov-head">
+        <div><h2>历史记录</h2><p>共 6 条，点按可重新打开</p></div>
+        <button class="pill-btn danger" onclick="toast('历史记录已清空')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>清空</button>
+      </div>
+      <div class="hist-list">
+        <button class="hist-row" style="--c:#D23B72" onclick="goPage()"><span class="mini-mono">B</span><span class="recent-meta"><b>哔哩哔哩 (゜-゜)つロ 干杯~-bilibili</b><span>m.bilibili.com</span></span><span class="recent-time">09:36</span></button>
+        <button class="hist-row" style="--c:#1D5FD6" onclick="goPage()"><span class="mini-mono">如</span><span class="recent-meta"><b>如何看待「把浏览器界面做到极致」这件事？</b><span>www.zhihu.com</span></span><span class="recent-time">昨天</span></button>
+        <button class="hist-row" style="--c:#2B8545" onclick="goPage()"><span class="mini-mono">豆</span><span class="recent-meta"><b>豆瓣电影 Top 250</b><span>m.douban.com</span></span><span class="recent-time">12月16日</span></button>
+        <button class="hist-row" style="--c:#24292F" onclick="goPage()"><span class="mini-mono">G</span><span class="recent-meta"><b>GitHub - cyun/fuguang: Lito浏览器</b><span>github.com</span></span><span class="recent-time">12月15日</span></button>
+        <button class="hist-row" style="--c:#2A3BD9" onclick="goPage()"><span class="mini-mono">百</span><span class="recent-meta"><b>ArkWeb 开发指南 - 百度搜索</b><span>m.baidu.com</span></span><span class="recent-time">12月14日</span></button>
+        <button class="hist-row" style="--c:#DD5408" onclick="goPage()"><span class="mini-mono">淘</span><span class="recent-meta"><b>我的淘宝</b><span>m.taobao.com</span></span><span class="recent-time">12月12日</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 外观与设置 -->
+  <div class="ov" id="ovSettings">
+    <div class="scrim light" onclick="closeOverlay()"></div>
+    <div class="sheet settings glass-strong">
+      <div class="handle"></div>
+      <div class="ov-head">
+        <div><h2>外观与设置</h2><p>改动即时生效，并自动保存</p></div>
+        <button class="pill-btn accent" onclick="closeOverlay()">完成</button>
+      </div>
+      <div class="set-scroll">
+        <div class="set-title" id="tTheme">主题</div>
+        <div class="seg" id="segTheme">
+          <button data-i="0" onclick="setThemeMode(0)">跟随系统</button>
+          <button data-i="1" onclick="setThemeMode(1)">浅色</button>
+          <button data-i="2" onclick="setThemeMode(2)">深色</button>
+        </div>
+
+        <div class="set-title" id="tAccent">强调色：虹蓝</div>
+        <div class="swatches" id="swatches"></div>
+
+        <div class="set-title" id="tWall">主页背景：晨雾</div>
+        <div class="wps" id="wps"></div>
+
+        <div class="set-title">玻璃质感</div>
+        <div class="seg" id="segBlur">
+          <button data-i="0" onclick="setBlur(0)">通透</button>
+          <button data-i="1" onclick="setBlur(1)">标准</button>
+          <button data-i="2" onclick="setBlur(2)">浓郁</button>
+        </div>
+
+        <div class="radius-row">
+          <label for="radius">悬浮栏圆角</label>
+          <input id="radius" type="range" min="18" max="32" step="1" oninput="setRadius(this.value)">
+          <output id="radiusOut">29</output>
+        </div>
+
+        <div class="toggle-row">
+          <div><b>毛玻璃模糊</b><span>关闭后悬浮栏改用更实的底色，更省电</span></div>
+          <button class="switch" id="swBlur" onclick="toggleBlur()" aria-label="毛玻璃模糊"></button>
+        </div>
+        <div class="toggle-row">
+          <div><b>融合网页色彩</b><span>从网站图标取色，给底栏地址胶囊描一圈同色细边</span></div>
+          <button class="switch" id="swDyn" onclick="toggleDyn()" aria-label="融合网页色彩"></button>
+        </div>
+
+        <div class="set-title" id="tEngine">搜索引擎：必应</div>
+        <div class="engines" id="engines"></div>
+
+        <div class="set-title">标签扇触发位置</div>
+        <div class="seg" id="segFan">
+          <button data-i="0" onclick="setFanSide(0)">跟随握持手</button>
+          <button data-i="1" onclick="setFanSide(1)">左侧</button>
+          <button data-i="2" onclick="setFanSide(2)">右侧</button>
+        </div>
+        <div class="fan-note">仅网页模式且标签页不少于 2 个时生效：在触发侧边缘按住 0.8 秒呼出标签扇，滑到标签松手切换。跟随握持手需要「动作识别」权限，被拒绝或不支持时固定在右侧。</div>
+
+        <div class="set-title">手势说明</div>
+        <div class="tips-card">
+          <div class="tip-row"><b>点搜索框</b><span>搜索或输入网址</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>空白处下滑</b><span>呼出搜索面板，空输入只留输入框</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>空白处上滑</b><span>打开常去快捷方式</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>长按空白</b><span>历史、标签页、常去管理、设置</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>双击空白</b><span>打开标签页总览</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>空白处左右滑</b><span>切换上一个 / 下一个标签页</span></div><div class="tip-div"></div>
+          <div class="tip-row"><b>网页内按住边缘</b><span>0.8 秒呼出标签扇，滑到标签松手切换</span></div>
+        </div>
+
+        <button class="reset-btn" onclick="resetAppearance()">恢复默认外观</button>
+        <div class="about">Lito 1.0.0 &nbsp; 基于 HarmonyOS ArkWeb</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 更多（首页长按空白） -->
+  <div class="ov" id="ovMore">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="sheet more glass-strong">
+      <div class="handle"></div>
+      <div class="ov-head">
+        <div><h2>更多</h2><p>历史、标签页、常去和设置都在这里</p></div>
+        <button class="pill-btn accent" onclick="closeOverlay()">完成</button>
+      </div>
+      <button class="menu-row" onclick="setScreen('history')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-history"/></svg><span>历史记录</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+      <button class="menu-row" onclick="openTabs('home')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tabs"/></svg><span>标签页</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+      <button class="menu-row" onclick="setScreen('manage')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-star"/></svg><span>常去管理</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+      <button class="menu-row" onclick="setScreen('settings')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg><span>外观与设置</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 常去（首页空白处上滑）：只放快捷方式图标，没有标题栏/关闭按钮/历史 -->
+  <div class="ov" id="ovQuick">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="sheet quick-sheet glass-strong">
+      <div class="handle"></div>
+      <div class="quick-grid">
+        <button class="quick" style="--c:#D23B72" onclick="goPage()"><span class="tile">B</span><span>哔哩哔哩</span></button>
+        <button class="quick" style="--c:#1D5FD6" onclick="goPage()"><span class="tile">知</span><span>知乎</span></button>
+        <button class="quick" style="--c:#D8283E" onclick="goPage()"><span class="tile">微</span><span>微博</span></button>
+        <button class="quick" style="--c:#DE2C48" onclick="goPage()"><span class="tile">书</span><span>小红书</span></button>
+        <button class="quick" style="--c:#2B8545" onclick="goPage()"><span class="tile">豆</span><span>豆瓣</span></button>
+        <button class="quick" style="--c:#24292F" onclick="goPage()"><span class="tile">G</span><span>GitHub</span></button>
+        <button class="quick" style="--c:#2A3BD9" onclick="goPage()"><span class="tile">百</span><span>百度</span></button>
+        <button class="quick" style="--c:#DD5408" onclick="goPage()"><span class="tile">淘</span><span>淘宝</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 常去管理（首页长按空白 → 更多 → 常去管理） -->
+  <div class="ov" id="ovManage">
+    <div class="scrim" onclick="closeOverlay()"></div>
+    <div class="sheet manage-sheet glass-strong">
+      <div class="handle"></div>
+      <div class="ov-head">
+        <div><h2>常去管理</h2><p>长按图标移除；在网页菜单里点「添加到常去」添加</p></div>
+        <button class="pill-btn accent" onclick="closeOverlay()">完成</button>
+      </div>
+      <div class="quick-grid">
+        <button class="quick" style="--c:#D23B72" onclick="goPage()"><span class="tile">B</span><span>哔哩哔哩</span></button>
+        <button class="quick" style="--c:#1D5FD6" onclick="goPage()"><span class="tile">知</span><span>知乎</span></button>
+        <button class="quick" style="--c:#D8283E" onclick="goPage()"><span class="tile">微</span><span>微博</span></button>
+        <button class="quick" style="--c:#DE2C48" onclick="goPage()"><span class="tile">书</span><span>小红书</span></button>
+        <button class="quick" style="--c:#2B8545" onclick="goPage()"><span class="tile">豆</span><span>豆瓣</span></button>
+        <button class="quick" style="--c:#24292F" onclick="goPage()"><span class="tile">G</span><span>GitHub</span></button>
+        <button class="quick" style="--c:#2A3BD9" onclick="goPage()"><span class="tile">百</span><span>百度</span></button>
+        <button class="quick" style="--c:#DD5408" onclick="goPage()"><span class="tile">淘</span><span>淘宝</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-bar"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>const ACCENTS=[{name:"\u8679\u84DD",value:"#3D5BF0"},{name:"\u677E\u77F3",value:"#0E7C6D"},{name:"\u7425\u73C0",value:"#9A5B00"},{name:"\u8393\u679C",value:"#C1356E"},{name:"\u7D2B\u85E4",value:"#6A4BE0"},{name:"\u58A8\u84DD",value:"#44546B"}],WALLPAPERS=[{name:"\u6668\u96FE",lTop:"#E3EDFF",lMid:"#EEF2F9",lBottom:"#FBEDF4",lG:["#8FBCFF","#FFB2D8","#8FE7DB","#FFE0A8"],dTop:"#070D1A",dMid:"#0A1224",dBottom:"#0D1021",dG:["#2C52B0","#7E3D86","#1C6E70","#5E4A22"]},{name:"\u6F6E\u6C50",lTop:"#DDF1F6",lMid:"#ECF3F8",lBottom:"#E5ECFC",lG:["#77D4E8","#86A6FF","#A9EFD3","#D3C4FF"],dTop:"#050F19",dMid:"#071421",dBottom:"#091120",dG:["#0E6282","#294FA8","#0F6E60","#43338A"]},{name:"\u665A\u971E",lTop:"#F6E8F8",lMid:"#F5EDF5",lBottom:"#FDF0E6",lG:["#FF9FC8","#BFA0FF","#FFCE85","#FFB196"],dTop:"#100A1A",dMid:"#140C20",dBottom:"#190E19",dG:["#8C3068","#5638A6","#9A5326","#7A2E46"]},{name:"\u6708\u767D",lTop:"#EEF1F6",lMid:"#F4F5F8",lBottom:"#E9ECF4",lG:["#BFD0EC","#D7DFEF","#B5C4DF","#FFFFFF"],dTop:"#090C12",dMid:"#0C1018",dBottom:"#090C13",dG:["#2E3A52","#1F2B40","#3C4862","#161F33"]}],THEME_NAMES=["\u8DDF\u968F\u7CFB\u7EDF","\u6D45\u8272","\u6DF1\u8272"],BLUR_NAMES=["\u901A\u900F","\u6807\u51C6","\u6D53\u90C1"],ENGINE_NAMES=["\u5FC5\u5E94","\u767E\u5EA6","\u8C37\u6B4C","DuckDuckGo"],GLOW_A_LIGHT=[.82,.7,.68,.55],GLOW_A_DARK=[.62,.52,.5,.42],PINK={deep:"#C1356E",pastel:"#FFDCEA"};function hexToRgb(hex){let h=hex.replace("#","");return h.length===8&&(h=h.substring(2)),[parseInt(h.substring(0,2),16),parseInt(h.substring(2,4),16),parseInt(h.substring(4,6),16)]}function rgba(hex,a){const c=hexToRgb(hex);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}function lighten(hex,t){const c=hexToRgb(hex),f=v=>Math.round(v+(255-v)*t).toString(16).padStart(2,"0");return"#"+f(c[0])+f(c[1])+f(c[2])}function darken(hex,t){const c=hexToRgb(hex),f=v=>Math.round(v*(1-t)).toString(16).padStart(2,"0");return"#"+f(c[0])+f(c[1])+f(c[2])}function mix(a,b,t){const x=hexToRgb(a),y=hexToRgb(b),f=(u,v)=>Math.round(u+(v-u)*t).toString(16).padStart(2,"0");return"#"+f(x[0],y[0])+f(x[1],y[1])+f(x[2],y[2])}const params=new URLSearchParams(location.search),state={screen:params.get("screen")||"home",overlayBg:params.get("bg")||"",theme:params.get("theme")==="dark"||params.get("theme")==="dark"?"dark":"light",themeMode:params.get("theme")==="dark"?2:params.get("mode")!==null?parseInt(params.get("mode")):1,accent:parseInt(params.get("accent")||"0"),wallpaper:parseInt(params.get("wallpaper")||"0"),blurLevel:params.get("blur")!==null?parseInt(params.get("blur")):1,blurOn:params.get("blurOn")!=="0",radius:parseInt(params.get("radius")||"29"),dynamicTint:params.get("dyn")!=="0",engine:0,hand:params.get("hand")==="left"?"left":"right",fanSide:Math.max(0,Math.min(2,parseInt(params.get("fanSide")||"0",10)||0)),fanHintShown:params.get("fanhint")==="0",q:params.get("q")||""},app=document.getElementById("app");function isDark(){return state.theme==="dark"}function computeTokens(){const dark=isDark(),level=state.blurLevel,accentHex=ACCENTS[state.accent].value,t={};t["--accent"]=accentHex,t["--accent-text"]=dark?lighten(accentHex,.42):accentHex,t["--on-accent"]="#FFFFFF",t["--accent-soft"]=dark?rgba(lighten(accentHex,.25),.18):rgba(accentHex,.1),t["--accent-line"]=dark?rgba(lighten(accentHex,.3),.5):rgba(accentHex,.32),t["--radius"]=state.radius+"px",t["--blur"]=(state.blurOn?[14,24,38][level]:0)+"px",t["--sat"]=state.blurOn?1.28+level*.16:1,t["--bri"]=dark?.94:1.04,dark?(t["--bg"]="#080E1C",t["--ink"]="#F2F6FD",t["--ink2"]="#A6B3C8",t["--ink3"]="#93A1B8",t["--danger"]="#FF8A8E",t["--divider"]="rgba(255,255,255,0.09)",t["--shadow"]="rgba(0,0,0,0.42)",t["--shadow-soft"]="rgba(0,0,0,0.26)",t["--scrim"]="rgba(2,5,12,0.58)",t["--scrim-light"]="rgba(2,5,12,0.22)",state.blurOn?(t["--glass"]=`rgba(14,22,38,${(.6+level*.04).toFixed(2)})`,t["--glass-strong"]=`rgba(16,24,40,${(.82+level*.025).toFixed(3)})`,t["--glass-soft"]=`rgba(255,255,255,${(.065+level*.012).toFixed(3)})`,t["--glass-border"]="rgba(255,255,255,0.16)",t["--glass-border-soft"]="rgba(255,255,255,0.09)",t["--card"]="rgba(255,255,255,0.075)"):(t["--glass"]="rgba(20,28,46,0.92)",t["--glass-strong"]="rgba(18,26,43,0.96)",t["--glass-soft"]="rgba(28,38,60,0.88)",t["--glass-border"]="rgba(255,255,255,0.14)",t["--glass-border-soft"]="rgba(255,255,255,0.08)",t["--card"]="rgba(28,38,60,0.82)"),t["--tabs-scrim"]="rgba(8,13,24,0.74)",t["--slider-track"]="rgba(255,255,255,0.18)",t["--switch-off"]="rgba(255,255,255,0.18)"):(t["--bg"]="#EEF2F8",t["--ink"]="#0D1626",t["--ink2"]="#46536B",t["--ink3"]="#5E6B83",t["--danger"]="#C9343B",t["--divider"]="rgba(13,22,38,0.08)",t["--shadow"]="rgba(26,45,98,0.18)",t["--shadow-soft"]="rgba(26,45,98,0.10)",t["--scrim"]="rgba(10,18,36,0.28)",t["--scrim-light"]="rgba(10,18,36,0.10)",state.blurOn?(t["--glass"]=`rgba(255,255,255,${(.54+level*.04).toFixed(2)})`,t["--glass-strong"]=`rgba(250,252,255,${(.74+level*.04).toFixed(2)})`,t["--glass-soft"]=`rgba(255,255,255,${(.28+level*.04).toFixed(2)})`,t["--glass-border"]="rgba(255,255,255,0.82)",t["--glass-border-soft"]="rgba(255,255,255,0.52)",t["--card"]="rgba(255,255,255,0.42)"):(t["--glass"]="rgba(250,252,255,0.92)",t["--glass-strong"]="rgba(250,252,255,0.97)",t["--glass-soft"]="rgba(255,255,255,0.76)",t["--glass-border"]="rgba(255,255,255,0.9)",t["--glass-border-soft"]="rgba(255,255,255,0.6)",t["--card"]="rgba(255,255,255,0.82)"),t["--tabs-scrim"]="rgba(236,241,248,0.72)",t["--slider-track"]="rgba(13,22,38,0.12)",t["--switch-off"]="rgba(13,22,38,0.16)");const w=WALLPAPERS[state.wallpaper];t["--w-top"]=dark?w.dTop:w.lTop,t["--w-mid"]=dark?w.dMid:w.lMid,t["--w-bottom"]=dark?w.dBottom:w.lBottom;const g=dark?w.dG:w.lG,ga=dark?GLOW_A_DARK:GLOW_A_LIGHT;for(let i=0;i<4;i++)t[`--w-g${i+1}`]=rgba(g[i],ga[i]),t[`--w-g${i+1}z`]=rgba(g[i],0);if(state.dynamicTint){const lineHex=dark?lighten(PINK.deep,.18):PINK.deep;t["--dock-tint-line"]=rgba(lineHex,dark?.62:.42)}else t["--dock-tint-line"]=t["--glass-border-soft"];return t["--page-glow"]="rgba(0,0,0,0)",t["--page-glow-soft"]="rgba(0,0,0,0)",dark?(t["--ht"]=lighten(w.dTop,.12),t["--hb"]=w.dBottom,t["--pink-t"]=darken(PINK.pastel,.74),t["--pink-b"]=darken(PINK.pastel,.88),t["--blue-t"]=darken("#DAE3FF",.74),t["--blue-b"]=darken("#DAE3FF",.88)):(t["--ht"]=lighten(w.lTop,.1),t["--hb"]=lighten(w.lBottom,.2),t["--pink-t"]=PINK.pastel,t["--pink-b"]=lighten(PINK.pastel,.55),t["--blue-t"]="#DAE3FF",t["--blue-b"]=lighten("#DAE3FF",.55)),t}function applyTokens(){const t=computeTokens();for(const k in t)app.style.setProperty(k,t[k]);app.dataset.dark=isDark()?"true":"false"}function baseBg(){const s=state.screen;return s==="home"?"home":s==="page"?"page":s==="error"?"error":s==="menu"?"page":s==="tabs"?state.overlayBg==="page"?"page":"home":s==="more"||s==="quick"||s==="manage"?"home":(s==="omnibox"||s==="history"||s==="settings")&&state.overlayBg==="page"?"page":"home"}function render(){state.themeMode===2?state.theme="dark":state.themeMode===1&&(state.theme="light"),applyTokens(),app.dataset.screen=state.screen;const bg=baseBg();app.dataset.bg=bg,document.getElementById("home").classList.toggle("active",bg==="home"),document.getElementById("page").classList.toggle("active",bg==="page"),document.getElementById("error").classList.toggle("active",bg==="error"),document.getElementById("dockPage").classList.toggle("active",(bg==="page"||bg==="error")&&!["tabs","omnibox","menu","history","settings"].includes(state.screen)),document.getElementById("pageGlow").classList.toggle("active",bg==="page"&&state.screen!=="tabs"),document.getElementById("loadLine").classList.toggle("active",bg==="page"&&state.screen==="page");for(const[id,name]of[["ovOmnibox","omnibox"],["ovTabs","tabs"],["ovMenu","menu"],["ovHistory","history"],["ovSettings","settings"],["ovMore","more"],["ovQuick","quick"],["ovManage","manage"]])document.getElementById(id).classList.toggle("active",state.screen===name);const activeOv=document.querySelector(".ov.active");activeOv&&activeOv.querySelectorAll(".sheet, .omni-wrap").forEach(el=>{el.style.animation="none",el.offsetWidth,el.style.animation=""}),state.screen==="omnibox"&&renderOmni(),state.screen==="settings"&&renderSettings(),syncFanScreen()}function openTabs(bg){state.overlayBg=bg==="page"?"page":"",state.screen="tabs",render()}function setScreen(name){(name==="settings"||name==="history"||name==="omnibox")&&(state.overlayBg=baseBg()==="page"?"page":""),state.screen=name,render()}function goPage(){state.screen="page",state.overlayBg="",render()}function goHome(){state.screen="home",state.overlayBg="",render()}function closeOverlay(){const bg=baseBg();state.screen=bg==="page"?"page":bg==="home"?"home":"page",render()}function closeOverlayTo(which){state.screen=which,state.overlayBg="",render()}const FAN_TABS=[{id:11,label:"\u77E5\u4E4E",letter:"\u77E5",color:"#1D5FD6"},{id:12,label:"\u5FAE\u535A",letter:"\u5FAE",color:"#D8283E"},{id:13,label:"\u8C46\u74E3",letter:"\u8C46",color:"#2B8545"},{id:14,label:"GitHub",letter:"G",color:"#24292F"}],fanLayer=document.getElementById("fanLayer"),fanHot=document.getElementById("fanHot"),fanScrim=document.getElementById("fanScrim"),fanRing=document.getElementById("fanRing"),fanLens=document.getElementById("fanLens"),fanTag=document.getElementById("fanTag"),fanHintChip=document.getElementById("fanHintChip"),fanItems=document.getElementById("fanItems");let fanOpen=!1,fanPressing=!1,fanHotId=-1,fanHotAll=!1,fanHoldTimer=0,fanProgTimer=0,fanStartMs=0,fanHintTimer=0,fanHintHideTimer=0,fanPointerId=null,fanOpenedThisTouch=!1,fanLastX=0,fanLastY=0;function fanSideRight(){return state.fanSide===1?!1:state.fanSide===2?!0:state.hand!=="left"}function fanAvailable(){return["page","error"].includes(state.screen)}function fanHub(){const r=app.getBoundingClientRect();return{w:r.width,h:r.height,x:fanSideRight()?r.width:0,y:r.height-144}}function fanAllPos(){const h=fanHub();return{x:h.x+(fanSideRight()?-176:176),y:h.y+3}}function fanSpots(){const n=FAN_TABS.length,hub=fanHub(),right=fanSideRight();return FAN_TABS.map((tab,i)=>{let angle=133;n===2?angle=i===0?113:152:n===3?angle=104+i*30:n>=4&&(angle=103+i*21.67);const rad=angle*Math.PI/180,dx=Math.cos(rad)*110,dy=Math.sin(rad)*110;return{tab,x:right?hub.x+dx:hub.x-dx,y:hub.y-dy}})}function fanLayout(){const on=fanAvailable();if(fanLayer.classList.toggle("active",on),!on)return;const hub=fanHub(),right=fanSideRight();fanRing.style.left=hub.x-36+"px",fanRing.style.top=hub.y-36+"px",fanLens.className="fan-lens "+(right?"right":"left"),fanLens.style.left=(right?hub.w-24:0)+"px",fanLens.style.top=hub.y-24+"px",fanTag.style.left=(right?hub.w-48-196:48)+"px",fanTag.style.top=hub.y-86+"px",fanHintChip.style.left=(right?hub.w-20-198:20)+"px",fanHintChip.style.top=hub.y-50+"px",fanHot.style.left=(right?hub.w-64:0)+"px",fanHot.style.top=hub.h-92-104+"px"}function fanPoint(e){const r=app.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}function fanHit(x,y){const all=fanAllPos();if(Math.abs(x-all.x)<=48&&Math.abs(y-all.y)<=23)return{id:"all"};const spots=fanSpots();for(let i=spots.length-1;i>=0;i--){const dx=x-spots[i].x,dy=y-spots[i].y;if(dx*dx+dy*dy<=1024)return{id:spots[i].tab.id}}return null}function rebuildFanItems(){if(!fanOpen){fanItems.innerHTML="";return}const spots=fanSpots(),all=fanAllPos(),right=fanSideRight(),n=spots.length;let html="";spots.forEach((s,i)=>{let sh=6;i===1&&n>2?sh=13:i===2&&n>3&&(sh=26);const shift=right?sh:-sh;html+=`<button class="fan-item" data-id="${s.tab.id}" style="left:${s.x-23}px;top:${s.y-23}px;--c:${s.tab.color}" onclick="pickFan(${s.tab.id})">${s.tab.letter}</button>`,html+=`<div class="fan-label" data-label="${s.tab.id}" style="left:${s.x+shift}px;top:${s.y+26}px;transform:translateX(-50%)" onclick="pickFan(${s.tab.id})">${s.tab.label}</div>`}),html+=`<button class="fan-all" id="fanAll" style="left:${all.x-46}px;top:${all.y-16}px" onclick="pickFanAll()"><i></i><span>\u5168\u90E8 \xB7 ${FAN_TABS.length+1}</span></button>`,fanItems.innerHTML=html,updateFanHot()}function updateFanHot(){fanItems.querySelectorAll(".fan-item").forEach(el=>el.classList.toggle("hot",parseInt(el.dataset.id)===fanHotId)),fanItems.querySelectorAll(".fan-label").forEach(el=>el.classList.toggle("hot",parseInt(el.dataset.label)===fanHotId));const allEl=document.getElementById("fanAll");allEl&&allEl.classList.toggle("hot",fanHotAll)}function applyFanHot(x,y){const hit=fanHit(x,y);hit?hit.id==="all"?(fanHotId=-1,fanHotAll=!0):(fanHotId=hit.id,fanHotAll=!1):(fanHotId=-1,fanHotAll=!1),updateFanHot()}function clearFanPress(){clearInterval(fanProgTimer),clearTimeout(fanHoldTimer),fanPressing=!1,fanLayer.classList.remove("pressing"),fanRing.style.setProperty("--p","0")}function closeFan(){clearFanPress(),fanOpen=!1,fanHotId=-1,fanHotAll=!1,fanOpenedThisTouch=!1,fanPointerId=null,fanLayer.classList.remove("open","pressing"),fanItems.innerHTML="",fanHintChip.classList.remove("show"),clearTimeout(fanHintTimer),clearTimeout(fanHintHideTimer)}function openFanFromHold(){clearInterval(fanProgTimer),fanPressing=!1,fanLayer.classList.remove("pressing"),fanLayer.classList.add("open"),fanOpen=!0,fanOpenedThisTouch=fanPointerId!==null,fanHintChip.classList.remove("show"),rebuildFanItems(),applyFanHot(fanLastX,fanLastY)}function pickFan(id){if(!fanOpen)return;const tab=FAN_TABS.find(t=>t.id===id);closeFan(),tab&&toast("\u5DF2\u5207\u6362\u5230\u300C"+tab.label+"\u300D\u6807\u7B7E\u9875\uFF08\u9884\u89C8\u6548\u679C\uFF09")}function pickFanAll(){fanOpen&&(closeFan(),openTabs("page"))}function pressFanStart(e){if(!fanAvailable()||e.pointerType==="mouse"&&e.button!==0)return;const pt=fanPoint(e);fanLastX=pt.x,fanLastY=pt.y,fanPointerId=e.pointerId;try{fanHot.setPointerCapture(e.pointerId)}catch(_){}if(fanOpen){fanOpenedThisTouch=!1,applyFanHot(pt.x,pt.y);return}fanPressing=!0,fanOpenedThisTouch=!1,fanLayer.classList.add("pressing"),fanHintChip.classList.remove("show"),clearTimeout(fanHintTimer),clearTimeout(fanHintHideTimer),fanRing.style.setProperty("--p","0"),fanStartMs=performance.now(),clearInterval(fanProgTimer),fanProgTimer=setInterval(()=>{if(!fanPressing){clearInterval(fanProgTimer);return}const p=(performance.now()-fanStartMs)*100/800;fanRing.style.setProperty("--p",String(Math.min(100,p))),p>=100&&openFanFromHold()},24)}function pressFanMove(e){if(fanPointerId!==e.pointerId)return;const pt=fanPoint(e);fanLastX=pt.x,fanLastY=pt.y,fanOpen&&applyFanHot(pt.x,pt.y)}function pressFanEnd(e){if(fanPointerId!==e.pointerId)return;const pt=fanPoint(e);if(fanLastX=pt.x,fanLastY=pt.y,fanOpen){const hit=fanHit(pt.x,pt.y),openedNow=fanOpenedThisTouch;fanOpenedThisTouch=!1,fanPointerId=null,hit&&hit.id==="all"?pickFanAll():hit?pickFan(hit.id):openedNow||closeFan();return}fanPointerId=null,clearFanPress()}function pressFanCancel(e){fanPointerId===e.pointerId&&(fanPointerId=null,fanOpen?(fanHotId=-1,fanHotAll=!1,updateFanHot()):clearFanPress())}fanHot.addEventListener("pointerdown",pressFanStart),fanHot.addEventListener("pointermove",pressFanMove),fanHot.addEventListener("pointerup",pressFanEnd),fanHot.addEventListener("pointercancel",pressFanCancel);function maybeFanHint(){!fanAvailable()||state.fanHintShown||fanOpen||(state.fanHintShown=!0,fanHintTimer=setTimeout(()=>{!fanAvailable()||fanOpen||fanPressing||(fanHintChip.classList.add("show"),fanHintHideTimer=setTimeout(()=>fanHintChip.classList.remove("show"),3350))},350))}function syncFanScreen(){if(!fanAvailable()){(fanOpen||fanPressing)&&closeFan(),fanLayer.classList.remove("active");return}fanLayout(),maybeFanHint(),fanOpen&&rebuildFanItems()}function setFanSide(i){state.fanSide=Math.max(0,Math.min(2,i)),fanOpen&&closeFan(),fanLayout(),maybeFanHint(),renderSettings()}window.addEventListener("resize",()=>{fanAvailable()&&(fanLayout(),fanOpen&&rebuildFanItems())});function autoPreviewFan(){if(fanLayout(),!!fanAvailable())if(params.get("fan")==="open"){if(fanOpen=!0,fanLayer.classList.add("open"),rebuildFanItems(),params.get("fanhot")==="all")fanHotAll=!0,fanHotId=-1;else if(params.get("fanhot")){const t=FAN_TABS.find(x=>x.label===params.get("fanhot"));t&&(fanHotId=t.id,fanHotAll=!1)}updateFanHot()}else params.get("fan")==="hold"?(fanPressing=!0,fanLayer.classList.add("pressing"),fanRing.style.setProperty("--p","82")):params.get("fanhint")==="1"&&fanHintChip.classList.add("show")}const HISTORY=[{letter:"B",c:"#C1356E",title:"\u54D4\u54E9\u54D4\u54E9 (\u309C-\u309C)\u3064\u30ED \u5E72\u676F~-bilibili",domain:"m.bilibili.com",time:"09:36",url:"https://m.bilibili.com"},{letter:"\u5982",c:"#1D5FD6",title:"\u5982\u4F55\u770B\u5F85\u300C\u628A\u6D4F\u89C8\u5668\u754C\u9762\u505A\u5230\u6781\u81F4\u300D\u8FD9\u4EF6\u4E8B\uFF1F",domain:"www.zhihu.com",time:"\u6628\u5929",url:"https://www.zhihu.com"},{letter:"\u8C46",c:"#2B8545",title:"\u8C46\u74E3\u7535\u5F71 Top 250",domain:"m.douban.com",time:"12\u670816\u65E5",url:"https://m.douban.com"},{letter:"G",c:"#24292F",title:"GitHub - cyun/fuguang: Lito\u6D4F\u89C8\u5668",domain:"github.com",time:"12\u670815\u65E5",url:"https://github.com"}],input=document.getElementById("omniInput");function renderOmni(){const q=state.q;input.value=q;const isUrl=/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+([\/?#].*)?$/.test(q.trim());document.getElementById("omniClear").style.display=q.length?"grid":"none",document.getElementById("omniIcon").innerHTML=`<use href="${isUrl?"#i-globe":"#i-search"}"/>`;const body=document.getElementById("omniBody");let html="";const trimmed=q.trim();if(trimmed.length>0){html+='<div class="omni-divider"></div><div class="omni-list">',html+=`<button class="omni-item" onclick="goPage()"><span class="omni-ic accent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span><span class="omni-text"><b>\u641C\u7D22 \u300C${trimmed.replace(/</g,"&lt;")}\u300D</b><span>\u4F7F\u7528 ${ENGINE_NAMES[state.engine]} \u641C\u7D22</span></span><svg class="ic arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrowup"/></svg></button>`,isUrl&&(html+=`<button class="omni-item" onclick="goPage()"><span class="omni-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-globe"/></svg></span><span class="omni-text"><b>\u8BBF\u95EE ${trimmed.replace(/^https?:\/\//,"").replace(/\/$/,"")}</b><span>\u76F4\u63A5\u6253\u5F00\u7F51\u9875</span></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron"/></svg></button>`),html+="</div>";const matches=HISTORY.filter(h=>h.title.includes(trimmed)||h.domain.includes(trimmed.toLowerCase())||trimmed==="bilibili");matches.length&&(html+='<div class="omni-label">\u5386\u53F2\u8BB0\u5F55</div><div class="omni-list">'+matches.slice(0,3).map(h=>omniHist(h)).join("")+"</div>")}const omniEl=document.querySelector(".omni");omniEl&&(omniEl.style.paddingBottom=trimmed.length>0?"6px":"0px"),body.innerHTML=html}function omniHist(h){return`<button class="omni-item compact" onclick="goPage()"><span class="omni-ic mono" style="--c:${h.c}">${h.letter}</span><span class="omni-text"><b>${h.title}</b><span>${h.domain}</span></span><span class="end">${h.time}</span></button>`}function clearOmni(){state.q="",renderOmni(),input.focus()}input.addEventListener("input",()=>{state.q=input.value,renderOmni()}),input.addEventListener("keydown",e=>{e.key==="Enter"&&input.value.trim()&&goPage()});function renderSettings(){document.querySelectorAll("#segTheme button").forEach(b=>b.classList.toggle("on",parseInt(b.dataset.i)===state.themeMode)),document.getElementById("tTheme").textContent="\u4E3B\u9898\uFF1A"+THEME_NAMES[state.themeMode],document.getElementById("tAccent").textContent="\u5F3A\u8C03\u8272\uFF1A"+ACCENTS[state.accent].name;const sw=document.getElementById("swatches");sw.innerHTML=ACCENTS.map((a,i)=>`<button class="swatch ${i===state.accent?"on":""}" onclick="setAccent(${i})" aria-label="${a.name}"><i style="background:${a.value}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg></i></button>`).join(""),document.getElementById("tWall").textContent="\u4E3B\u9875\u80CC\u666F\uFF1A"+WALLPAPERS[state.wallpaper].name;const dark=isDark(),wps=document.getElementById("wps");wps.innerHTML=WALLPAPERS.map((w,i)=>{const top=dark?w.dTop:w.lTop,mid=dark?w.dMid:w.lMid,bot=dark?w.dBottom:w.lBottom,g=dark?w.dG:w.lG,ga=dark?GLOW_A_DARK:GLOW_A_LIGHT;return`<button class="wp-btn ${i===state.wallpaper?"on":""}" onclick="setWallpaper(${i})" aria-label="${w.name}">
+      <span class="wp-thumb" style="background:linear-gradient(160deg,${top} 0%,${mid} 50%,${bot} 100%)">
+        <em style="position:absolute;inset:0;background:radial-gradient(circle 150px at 6% 0%, ${rgba(g[0],ga[0])}, ${rgba(g[0],0)})"></em>
+        <em style="position:absolute;inset:0;background:radial-gradient(circle 130px at 100% 18%, ${rgba(g[1],ga[1])}, ${rgba(g[1],0)})"></em>
+        <em style="position:absolute;inset:0;background:radial-gradient(circle 140px at 86% 100%, ${rgba(g[2],ga[2])}, ${rgba(g[2],0)})"></em>
+        <span class="mini-pill"></span>
+      </span><span>${w.name}</span></button>`}).join(""),document.querySelectorAll("#segBlur button").forEach(b=>b.classList.toggle("on",parseInt(b.dataset.i)===state.blurLevel)),document.getElementById("radius").value=state.radius,document.getElementById("radiusOut").textContent=state.radius,document.getElementById("swBlur").classList.toggle("on",state.blurOn),document.getElementById("swDyn").classList.toggle("on",state.dynamicTint),document.getElementById("tEngine").textContent="\u641C\u7D22\u5F15\u64CE\uFF1A"+ENGINE_NAMES[state.engine];const eng=document.getElementById("engines");eng.dataset.built||(eng.innerHTML=ENGINE_NAMES.map((n,i)=>`<button data-i="${i}" onclick="setEngine(${i})">${n}</button>`).join(""),eng.dataset.built="1"),eng.querySelectorAll("button").forEach(b=>b.classList.toggle("on",parseInt(b.dataset.i)===state.engine)),document.querySelectorAll("#segFan button").forEach(b=>b.classList.toggle("on",parseInt(b.dataset.i)===state.fanSide))}function setThemeMode(i){state.themeMode=i,i===2?state.theme="dark":i===1&&(state.theme="light"),render()}function setAccent(i){state.accent=i,render()}function setWallpaper(i){state.wallpaper=i,render()}function setBlur(i){state.blurLevel=i,render()}function setRadius(v){state.radius=parseInt(v),document.getElementById("radiusOut").textContent=state.radius,applyTokens(),document.getElementById("ovSettings").querySelectorAll(".sheet, .scrim").forEach(el=>{el.style.animation="none"})}function toggleBlur(){state.blurOn=!state.blurOn,render()}function toggleDyn(){state.dynamicTint=!state.dynamicTint,render()}function setEngine(i){state.engine=i,renderSettings()}function resetAppearance(){state.themeMode=1,state.theme="light",state.accent=0,state.wallpaper=0,state.blurLevel=1,state.blurOn=!0,state.radius=29,state.dynamicTint=!0,render(),toast("\u5DF2\u6062\u590D\u9ED8\u8BA4\u5916\u89C2")}let toastTimer=0;function toast(msg){const el=document.getElementById("toast");el.textContent=msg,el.classList.add("show"),clearTimeout(toastTimer),toastTimer=setTimeout(()=>el.classList.remove("show"),1600)}const FEED=[["#FFD3E2","#FFB3CB","12:36","\u628A\u624B\u673A\u6D4F\u89C8\u5668\u505A\u6210\u4E00\u5757\u4F1A\u547C\u5438\u7684\u73BB\u7483\uFF0C\u662F\u4EC0\u4E48\u4F53\u9A8C\uFF1F","Lito\u5B9E\u9A8C\u5BA4","48.2\u4E07","3256"],["#CFE0FF","#A9C6FF","08:14","\u9E3F\u8499 ArkWeb \u591A\u6807\u7B7E\u9875\u5B9E\u6218\uFF1A\u4E00\u6B21\u8BB2\u6E05\u695A","\u7801\u4E0A\u5F00\u82B1","12.6\u4E07","842"],["#FFE7C2","#FFD28F","21:05","\u6DF1\u591C\u4E66\u684C\u6539\u9020\uFF5C\u8BA9\u684C\u9762\u53EA\u5269\u559C\u6B22\u7684\u4E1C\u897F","\u6728\u6728\u65E5\u5E38","96.1\u4E07","1.2\u4E07"],["#D6F3E6","#AEE8D2","05:48","\u6D77\u8FB9\u7684\u4E00\u5929\uFF1A\u53EA\u6709\u98CE\u58F0\u548C\u6D6A","\u6162\u534A\u62CD","33.0\u4E07","4021"],["#E3D9FF","#C9B8FF","16:20","\u4ECE\u96F6\u5F00\u59CB\u5199\u4E00\u4E2A\u81EA\u5DF1\u7684\u6D4F\u89C8\u5668\u58F3\uFF08\u9644\u6E90\u7801\uFF09","\u524D\u7AEF\u5C0F\u7AD9","7.8\u4E07","613"],["#FFD9D2","#FFB8AA","03:33","\u7528 Material You \u7684\u601D\u8DEF\u7ED9\u9E3F\u8499 App \u914D\u8272","\u8BBE\u8BA1\u4FBF\u5229\u5E97","25.4\u4E07","1988"],["#C9E9F7","#9AD7EF","10:02","\u8FD9\u4E9B\u85CF\u5728\u8BBE\u7F6E\u91CC\u7684\u5C0F\u529F\u80FD\uFF0C\u4F60\u53EF\u80FD\u4E00\u4E2A\u90FD\u6CA1\u7528\u8FC7","\u6570\u7801\u8F7B\u8BC4\u6D4B","58.7\u4E07","5302"],["#F1E6D2","#E6D2AE","18:45","\u732B\u54AA\u7684\u4E00\u767E\u79CD\u7761\u59FF","\u56E2\u5B50\u89C2\u5BDF\u65E5\u8BB0","210.3\u4E07","3.6\u4E07"]];document.getElementById("feed").innerHTML=FEED.map((v,i)=>`
+  <article class="vcard">
+    <div class="vthumb" data-t="${v[2]}" style="background:linear-gradient(135deg, ${v[0]}, ${v[1]})">
+      <i style="width:${70+i%3*26}px;height:${70+i%3*26}px;left:${12+i*17%40}%;top:${10+i*11%30}%"></i>
+      <i style="width:${38+i%2*18}px;height:${38+i%2*18}px;left:${58-i*7%20}%;top:${44-i*5%15}%;opacity:.55"></i>
+    </div>
+    <div class="vtitle">${v[3]}</div>
+    <div class="vmeta"><i></i><span>${v[4]}</span><span>\xB7</span><span>${v[5]}\u64AD\u653E</span></div>
+  </article>`).join("");const homeEl=document.getElementById("home");let press=null,lpTimer=0,gestureFired=!1,lastTap=null;function homeActive(){return document.getElementById("app").dataset.bg==="home"&&!document.querySelector(".ov.active")&&!document.querySelector(".tabs-ov.active")}function homePointerOk(e){return homeActive()&&!(e.target.closest&&e.target.closest(".search-capsule"))}function openMore(){state.screen="more",render()}function openQuick(){state.screen="quick",render()}function openSearchFromSwipe(){state.q="",state.overlayBg="",state.screen="omnibox",render(),setTimeout(()=>{try{input.focus()}catch(e){}},80)}function swipeTabPreview(dir){toast(dir>0?"\u5DF2\u5207\u6362\u5230\u4E0B\u4E00\u4E2A\u6807\u7B7E\u9875":"\u5DF2\u5207\u6362\u5230\u4E0A\u4E00\u4E2A\u6807\u7B7E\u9875"),goPage()}homeEl.addEventListener("dblclick",e=>{homePointerOk(e)&&openTabs("home")}),homeEl.addEventListener("pointerdown",e=>{!homePointerOk(e)||e.pointerType==="mouse"&&e.button!==0||(press={x:e.clientX,y:e.clientY,t:Date.now()},gestureFired=!1,clearTimeout(lpTimer),lpTimer=setTimeout(()=>{press&&!gestureFired&&(gestureFired=!0,press=null,lastTap=null,openMore())},480))}),homeEl.addEventListener("pointermove",e=>{if(!press||gestureFired)return;const dx=e.clientX-press.x,dy=e.clientY-press.y;(Math.abs(dx)>8||Math.abs(dy)>8)&&clearTimeout(lpTimer),dy>52&&Math.abs(dy)>Math.abs(dx)?(gestureFired=!0,press=null,lastTap=null,clearTimeout(lpTimer),openSearchFromSwipe()):dy<-52&&Math.abs(dy)>Math.abs(dx)?(gestureFired=!0,press=null,lastTap=null,clearTimeout(lpTimer),openQuick()):dx<-56&&Math.abs(dx)>Math.abs(dy)?(gestureFired=!0,press=null,lastTap=null,clearTimeout(lpTimer),swipeTabPreview(1)):dx>56&&Math.abs(dx)>Math.abs(dy)&&(gestureFired=!0,press=null,lastTap=null,clearTimeout(lpTimer),swipeTabPreview(-1))}),homeEl.addEventListener("pointerup",e=>{if(clearTimeout(lpTimer),press&&!gestureFired&&Math.abs(e.clientX-press.x)<12&&Math.abs(e.clientY-press.y)<12){const now=Date.now();if(lastTap&&now-lastTap.t<340&&Math.abs(e.clientX-lastTap.x)<28&&Math.abs(e.clientY-lastTap.y)<28){lastTap=null,press=null,openTabs("home");return}lastTap={t:now,x:e.clientX,y:e.clientY}}press=null}),homeEl.addEventListener("pointercancel",()=>{clearTimeout(lpTimer),press=null}),homeEl.addEventListener("pointerleave",()=>{clearTimeout(lpTimer),press=null}),render(),autoPreviewFan();
+</script>
+</body>
+</html>
